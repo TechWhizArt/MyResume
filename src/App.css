@@ -1632,7 +1632,10 @@
 }
 .education-card {
   position: relative;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: 260px;
   padding: 0 14px;
   border: 0;
   background: none;
@@ -1660,10 +1663,13 @@
 .education-card .education-years {
   position: static;
   display: block;
-  margin-top: 12px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(28,39,36,.2);
   color: var(--teal-dark);
   font-family: var(--mono);
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
 }
@@ -1684,14 +1690,13 @@
   line-height: 1.03;
 }
 .education-course {
-  min-height: 3.2em;
+  min-height: 3em;
   margin: 0;
   color: var(--teal-dark);
   font-size: 16px;
   line-height: 1.5;
 }
 .education-detail {
-  min-height: 3em;
   margin: 14px 0 0;
   padding-left: 10px;
   border-left: 2px solid var(--orange);
@@ -1724,8 +1729,8 @@
     margin-bottom: 18px;
   }
   .education-card .education-years {
-    margin-top: 12px;
-    font-size: 15px;
+    margin-top: 18px;
+    font-size: 16px;
   }
   .education-card::before {
     position: absolute;
@@ -1746,8 +1751,10 @@
     min-height: 0;
     font-size: 15px;
   }
-  .education-detail {
+  .education-card {
     min-height: 0;
+  }
+  .education-detail {
     font-size: 14px;
   }
 }
