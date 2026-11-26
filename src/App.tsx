@@ -1,4 +1,19 @@
 import './App.css'
+import type { FormEvent } from 'react'
+
+const contactEmail = 'niharika.mailme123@gmail.com'
+const skills = ['Java', 'Spring Boot', 'JavaScript', 'React', 'SQL', 'REST APIs', 'Git']
+
+function handleContactSubmit(event: FormEvent<HTMLFormElement>) {
+  event.preventDefault()
+  const form = new FormData(event.currentTarget)
+  const name = String(form.get('name') ?? '').trim()
+  const source = String(form.get('source') ?? '').trim()
+  const message = String(form.get('message') ?? '').trim()
+  const subject = encodeURIComponent(`Portfolio message from ${name}`)
+  const body = encodeURIComponent(`Name: ${name}\nHow you found me: ${source || 'Not specified'}\n\n${message}`)
+  window.location.href = `mailto:${contactEmail}?subject=${subject}&body=${body}`
+}
 
 const education = [
   {
@@ -6,18 +21,21 @@ const education = [
     years: '2023 — 2027',
     course: 'B.Tech, Computer Science & Engineering',
     detail: 'Artificial Intelligence and Machine Learning',
+    location: 'Meerut, Uttar Pradesh',
   },
   {
     place: 'L.T.R. PUBLIC SCHOOL',
     years: '2022 — 2023',
     course: '12th · Science',
-    detail: '84% · Kurali, Meerut',
+    detail: '84%',
+    location: 'Kurali, Meerut',
   },
   {
     place: 'EVEREST PUBLIC SCHOOL',
     years: '2020 — 2021',
     course: '10th Standard',
-    detail: '96% · Sahibabad, Ghaziabad',
+    detail: '96%',
+    location: 'Sahibabad, Ghaziabad',
   },
 ]
 
@@ -25,20 +43,6 @@ function Sparkle({ className = '' }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 64 64" aria-hidden="true">
       <path d="M32 2 38 24 60 16 44 32 62 46 39 41 32 63 25 41 2 48 20 32 3 17 26 24Z" fill="currentColor" />
-    </svg>
-  )
-}
-
-function BulbIllustration() {
-  return (
-    <svg className="bulb-art" viewBox="0 0 360 440" role="img" aria-label="A bright idea, illustrated as a yellow light bulb">
-      <path className="bulb-rays" d="m158 38-10-25m66 41 18-21m-1 77 30-9m-82-67 2-29m-62 77-26-13" />
-      <path className="bulb-shadow" d="M121 173c0-51 37-91 84-91s84 40 84 91c0 32-15 53-37 77-13 14-18 27-19 42h-56c-1-15-7-28-20-42-21-24-36-45-36-77Z" />
-      <path className="bulb-glass" d="M110 158c0-51 37-91 84-91s84 40 84 91c0 32-15 53-37 77-13 14-18 27-19 42h-56c-1-15-7-28-20-42-21-24-36-45-36-77Z" />
-      <path className="bulb-shine" d="M136 147c5-27 21-45 42-52" />
-      <path className="bulb-base" d="M166 277h56m-56 16h56m-51 16h46m-39 16h32l-6 18h-20Z" />
-      <path className="bulb-filament" d="m166 181 28 37 27-37m-27 37v39" />
-      <Sparkle className="bulb-sparkle" />
     </svg>
   )
 }
@@ -79,19 +83,7 @@ function App() {
       </header>
 
       <main id="home">
-        <section className="hero paper" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <p className="name-sticker">NIHARIKA <span>· PORTFOLIO 2026</span></p>
-            <h1 id="hero-title">CODE<br />WITH<br /><span>CHARACTER.</span></h1>
-            <p className="hero-description">Java, big ideas, and a little bit of creative chaos. I build thoughtful things for the web.</p>
-            <a className="round-link" href="#about" aria-label="Meet Niharika">↓</a>
-          </div>
-          <div className="hero-art-wrap"><Sparkle className="hero-star star-one" /><Sparkle className="hero-star star-two" /><BulbIllustration /></div>
-          <span className="handwritten hero-doodle">ideas<br />live here</span>
-          <span className="section-number">01 / 05</span>
-        </section>
-
-        <section id="about" className="intro-panel" aria-labelledby="intro-title">
+        <section id="about" className="intro-panel first-page" aria-labelledby="intro-title">
           <div className="intro-copy">
             <p className="eyebrow light">A LITTLE INTRODUCTION</p>
             <h2 id="intro-title">HELLO,<br />I’M <span>NIHARIKA</span><i>.</i></h2>
@@ -111,21 +103,15 @@ function App() {
           </div>
           <h2 id="education-title">EDUCATION<span>.</span></h2>
           <div className="education-grid">
-            {education.map((item, index) => (
+            {education.map((item) => (
               <article className="education-card" key={item.place}>
-                <span className="card-index">0{index + 1}</span>
+                <p className="education-location">{item.location}</p>
                 <h3>{item.place}</h3>
                 <p className="education-course">{item.course}</p>
                 <p className="education-detail">{item.detail}</p>
                 <span className="education-years">{item.years}</span>
               </article>
             ))}
-          </div>
-          <div className="desk-strip" aria-label="A playful abstract illustration of a student’s desk">
-            <div className="desk-shape keyboard"><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /></div>
-            <div className="desk-shape notebook"><span>NOTES<br />& IDEAS</span></div>
-            <div className="desk-shape coffee"><span>☕</span></div>
-            <p>ALWAYS IN PROGRESS</p>
           </div>
         </section>
 
@@ -148,20 +134,31 @@ function App() {
               <ul className="tag-list"><li>React</li><li>Firebase</li><li>Cloudinary</li></ul>
             </article>
           </div>
-          <div className="skills-note"><span className="skills-note-title">IN MY TOOLKIT</span><p>Java <b>✳</b> Spring Boot <b>✳</b> JavaScript <b>✳</b> React <b>✳</b> SQL <b>✳</b> REST APIs <b>✳</b> Git</p></div>
+          <div className="skills-note" role="region" aria-label="Technologies in my toolkit">
+            <div className="skills-strip-heading"><span>IN MY TOOLKIT</span><span>THE THINGS I BUILD WITH ↘</span></div>
+            <div className="skills-marquee">
+              <div className="skills-track">
+                {[0, 1].map((copy) => (
+                  <ul className="skills-list" aria-hidden={copy === 1} key={copy}>
+                    {skills.map((skill, index) => <li key={skill}><span className="skill-index">0{index + 1}</span>{skill}<span className="skill-spark" aria-hidden="true">✳</span></li>)}
+                  </ul>
+                ))}
+              </div>
+            </div>
+          </div>
         </section>
 
         <section className="experience paper" aria-labelledby="experience-title">
-          <div className="experience-title"><p className="eyebrow">THE PEOPLE & PROJECTS</p><h2 id="experience-title">GOOD WORK<br />HAPPENS <span>TOGETHER.</span></h2></div>
+          <div className="experience-title"><p className="eyebrow">WORK EXPERIENCE</p><h2 id="experience-title">WHERE I’VE<br /><span>CONTRIBUTED.</span></h2></div>
           <div className="experience-list">
-            <article className="experience-item"><span className="experience-date">OCT — NOV 2026</span><div><h3>Java Development Intern</h3><p className="experience-org">Oasis Infobyte · Remote</p><p>Built three Java projects across Core Java, OOP, and Spring Boot. Recognized as a Star Performer.</p></div><span className="experience-mark">01</span></article>
-            <article className="experience-item"><span className="experience-date">SEP 2025 — JAN 2026</span><div><h3>Technical Head</h3><p className="experience-org">Echoes · MIET Meerut</p><p>Led six volunteers, co-organized a 30-hour hackathon for 200+ participants, and grew the club website to 100+ users.</p></div><span className="experience-mark">02</span></article>
+            <article className="experience-item"><div className="experience-item-top"><span className="experience-date">OCT — NOV 2026</span><span className="experience-mark">01</span></div><div className="experience-copy"><h3>Java Development Intern</h3><p className="experience-org">Oasis Infobyte <span>· Remote</span></p><p className="experience-description">Built three Java projects across Core Java, OOP, and Spring Boot. Recognized as a Star Performer.</p></div></article>
+            <article className="experience-item"><div className="experience-item-top"><span className="experience-date">SEP 2025 — JAN 2026</span><span className="experience-mark">02</span></div><div className="experience-copy"><h3>Technical Head</h3><p className="experience-org">Echoes <span>· MIET Meerut</span></p><p className="experience-description">Led six volunteers, co-organized a 30-hour hackathon for 200+ participants, and grew the club website to 100+ users.</p></div></article>
           </div>
         </section>
 
         <section className="certifications paper" aria-labelledby="certifications-title">
           <div className="certifications-heading">
-            <div><p className="eyebrow">MILESTONES & MOMENTUM</p><h2 id="certifications-title">PROOF OF<br /><span>THE WORK.</span></h2></div>
+            <div><p className="eyebrow">MILESTONES & MOMENTUM</p><h2 id="certifications-title">PROFESSIONAL<br /><span>ACCOLADES.</span></h2></div>
             <span className="certifications-mark" aria-hidden="true">✳</span>
           </div>
           <div className="certification-grid">
@@ -173,10 +170,35 @@ function App() {
         </section>
 
         <footer id="contact" className="contact-panel" aria-labelledby="contact-title">
-          <p className="eyebrow light">HAVE A GOOD ONE IN MIND?</p>
-          <h2 id="contact-title">LET’S MAKE<br /><span>IT REAL.</span></h2>
-          <a className="contact-email" href="mailto:niharika.mailme123@gmail.com">niharika.mailme123@gmail.com <span>↗</span></a>
-          <div className="contact-bottom"><span>BUILDING THINGS · MEERUT, INDIA</span><div className="social-links"><a href="https://github.com/TechWhizArt" target="_blank" rel="noreferrer">GITHUB ↗</a><a href="https://linkedin.com/in/niharika-nika" target="_blank" rel="noreferrer">LINKEDIN ↗</a><a href="https://leetcode.com/u/ihatebugs27" target="_blank" rel="noreferrer">LEETCODE ↗</a></div><span>© {new Date().getFullYear()} NIHARIKA</span></div>
+          <div className="contact-layout">
+            <div className="contact-intro">
+              <p className="eyebrow light">HAVE A GOOD ONE IN MIND?</p>
+              <h2 id="contact-title">LET’S<br /><span>CONNECT.</span></h2>
+              <a className="contact-email" href={`mailto:${contactEmail}`}>{contactEmail} <span>↗</span></a>
+              <div className="social-block">
+                <p className="social-heading">FIND ME AROUND THE WEB <span>↘</span></p>
+                <div className="social-links" aria-label="Social profiles">
+                  <a className="social-github" href="https://github.com/TechWhizArt" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+                  <a className="social-linkedin" href="https://linkedin.com/in/niharika-nika" target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+                  <a className="social-leetcode" href="https://leetcode.com/u/ihatebugs27" target="_blank" rel="noreferrer">LeetCode <span aria-hidden="true">↗</span></a>
+                </div>
+              </div>
+            </div>
+            <form className="contact-form" onSubmit={handleContactSubmit}>
+              <div className="form-window-bar"><span className="window-dots" aria-hidden="true"><i /><i /><i /></span><span>NEW MESSAGE</span><span className="form-window-index">01 / SAY HELLO</span></div>
+              <div className="form-fields">
+                <label htmlFor="contact-name">YOUR NAME</label>
+                <input id="contact-name" name="name" type="text" placeholder="What should I call you?" autoComplete="name" required />
+                <label htmlFor="contact-source">HOW DID YOU HEAR ABOUT ME?</label>
+                <input id="contact-source" name="source" type="text" placeholder="A friend, LinkedIn, a project…" />
+                <label htmlFor="contact-message">YOUR MESSAGE</label>
+                <textarea id="contact-message" name="message" placeholder="Tell me a little about what you have in mind…" rows={4} required />
+                <button className="contact-send" type="submit">SEND MESSAGE <span aria-hidden="true">↗</span></button>
+                <p className="form-note">Your email app will open with your message ready to send.</p>
+              </div>
+            </form>
+          </div>
+          <div className="contact-bottom"><span>BUILDING THINGS · MEERUT, INDIA</span><span>© {new Date().getFullYear()} NIHARIKA</span></div>
           <Sparkle className="contact-star" />
         </footer>
       </main>
