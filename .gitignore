@@ -1,0 +1,47 @@
+# Dependencies
+/node_modules/
+
+# Production builds and coverage
+/dist/
+/dist-ssr/
+/coverage/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+*.local
+*.pem
+*.key
+
+# Local resume source contains personal contact details; keep it for local editing
+# without publishing it as a separate file in the repository.
+/resume.md
+
+# Logs and package manager artifacts
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
+.npm/
+.yarn/*
+!.yarn/patches/
+!.yarn/plugins/
+!.yarn/releases/
+!.yarn/versions/
+
+# Tool caches and generated metadata
+.vite/
+*.tsbuildinfo
+
+# Editor and operating system files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*.swn

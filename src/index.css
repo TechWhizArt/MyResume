@@ -1,0 +1,29 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap');
+
+:root {
+  font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif;
+  color: #1c2724;
+  background: #f3efcd;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  --paper: #f3efcd;
+  --ink: #1c2724;
+  --teal: #398f94;
+  --teal-dark: #176e72;
+  --yellow: #f0c72f;
+  --orange: #df7a45;
+  --mono: 'DM Mono', monospace;
+  --display: 'Oswald', Impact, 'Arial Narrow', sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; }
+body { min-width: 320px; min-height: 100vh; margin: 0; }
+a { color: inherit; }
+button, a { font: inherit; }
+a:focus-visible { outline: 3px solid var(--orange); outline-offset: 5px; }
+::selection { color: var(--paper); background: var(--teal-dark); }
