@@ -6,6 +6,13 @@
   width: 100%;
   overflow: hidden;
 }
+.portfolio > main {
+  width: 100%;
+}
+.portfolio > main > section,
+.portfolio > main > footer {
+  width: 100%;
+}
 .paper {
   background-color: var(--paper);
   background-image: radial-gradient(rgba(83, 76, 40, .075) .55px, transparent .75px);
@@ -306,6 +313,10 @@
 }
 
 @media (max-width: 650px) {
+  .portfolio {
+  width: 100vh;
+  overflow: hidden;
+}
   .education-grid {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -2080,12 +2091,12 @@
     height: 820px;
     aspect-ratio: auto;
   }
-  .collage-camera { top: 31%; left: -8%; width: 70%; height: 30%; }
+  .collage-camera { z-index: 9; top: 42%; left: -5%; width: 56%; height: 24%; }
   .collage-drawing { top: 12%; left: 2%; width: 36%; height: 24%; }
   .collage-portrait { top: 29%; left: 6%; width: 35%; height: 23%; }
   .collage-friends { top: 10%; left: 59%; width: 36%; height: 23%; }
   .collage-palette { top: 28%; left: 33%; width: 47%; height: 26%; }
-  .collage-selfie { top: 54%; left: 1%; width: 38%; height: 24%; }
+  .collage-selfie { top: calc(54% + 50px); left: 3%; width: 38%; height: 24%; }
   .collage-cap { top: 58%; left: 42%; width: 31%; height: 22%; }
   .collage-snowman { top: 69%; right: 0; width: 35%; height: 25%; }
   .collage-vinyl { top: 68%; left: 28%; width: 35%; height: 28%; }
@@ -2126,40 +2137,23 @@
   box-shadow: 0 24px 90px rgba(0, 0, 0, .4);
   animation: showcase-popup-in .2s ease-out both;
 }
-.showcase-popup-music {
-  width: min(900px, 100%);
-  height: min(900px, 88vh);
-  max-height: 88vh;
-  padding: 0;
-  color: var(--paper);
-  background: var(--ink);
-  border-color: rgba(243, 239, 205, .18);
-  box-shadow: 0 24px 90px rgba(0, 0, 0, .65);
-  overflow: auto;
-}
-.showcase-popup-music .showcase-heading { border-bottom-color: rgba(243, 239, 205, .2); }
-.showcase-popup-music .showcase-heading .eyebrow { color: var(--yellow); }
-.showcase-popup-music .showcase-heading h2 { color: var(--paper); }
-.showcase-popup-music .showcase-heading h2 span { color: var(--yellow); }
 .showcase-close {
   position: absolute;
   z-index: 2;
   top: 14px;
   right: 14px;
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   place-items: center;
   padding: 0;
+  border-radius: 50%;
   color: var(--ink);
-  background: transparent;
-  font-size: 30px;
+  background: var(--yellow);
+  font-size: 28px;
   line-height: 1;
-  opacity: .75;
 }
-.showcase-close:hover { color: var(--orange); opacity: 1; }
-.showcase-popup-music .showcase-close { color: var(--paper); }
-.showcase-popup-music .showcase-close:hover { color: var(--yellow); }
+.showcase-close:hover { background: var(--orange); }
 @keyframes showcase-popup-in {
   from { opacity: 0; scale: .97; }
   to { opacity: 1; scale: 1; }
