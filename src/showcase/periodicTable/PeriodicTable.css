@@ -1,0 +1,313 @@
+/* Skills: a readable periodic table with square, numbered technology tiles. */
+.periodic-section {
+  position: relative;
+  padding: clamp(50px, 5vw, 76px) clamp(32px, 6vw, 138px);
+  overflow: hidden;
+  scroll-margin-top: 82px;
+  color: var(--ink);
+  background-color: var(--paper);
+}
+
+.periodic-heading,
+.periodic-filters,
+.periodic-layout {
+  width: 100%;
+  max-width: 1200px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.periodic-heading { margin-bottom: clamp(20px, 2.5vw, 34px); }
+
+.periodic-eyebrow {
+  margin: 0 0 clamp(12px, 1.5vw, 20px);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: clamp(11px, .9vw, 15px);
+  font-weight: 500;
+  letter-spacing: .17em;
+  line-height: 1.4;
+}
+
+.periodic-heading h2 {
+  max-width: 100%;
+  margin: 0;
+  color: var(--ink);
+  font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif;
+  font-size: clamp(42px, 5vw, 100px);
+  font-weight: 700;
+  line-height: .91;
+  letter-spacing: -.075em;
+  text-wrap: balance;
+}
+
+.periodic-heading h2 em {
+  color: var(--muted);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.04em;
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: -.065em;
+  white-space: nowrap;
+}
+
+.periodic-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(7px, .65vw, 12px);
+  margin-bottom: clamp(20px, 1.8vw, 30px);
+}
+
+.periodic-filter {
+  display: inline-flex;
+  min-height: clamp(34px, 2.8vw, 46px);
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 clamp(12px, 1vw, 19px);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: clamp(12px, .85vw, 15px);
+  font-weight: 600;
+  transition: transform .18s ease, color .18s ease, background-color .18s ease, border-color .18s ease;
+}
+
+.periodic-filter span {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .9em;
+}
+
+.periodic-filter:hover { transform: translateY(-2px); }
+.periodic-filter:hover,
+.periodic-filter.is-active {
+  border-color: var(--teal-dark);
+  color: var(--on-accent);
+  background: var(--teal-dark);
+}
+.periodic-filter:hover span,
+.periodic-filter.is-active span { color: var(--on-accent); }
+
+.periodic-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 290px);
+  align-items: start;
+  gap: clamp(16px, 1.7vw, 28px);
+}
+
+.periodic-grid-wrap { min-width: 0; }
+
+.periodic-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  align-content: start;
+  gap: clamp(8px, .75vw, 12px);
+}
+
+.periodic-element {
+  --element-accent: var(--teal);
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  aspect-ratio: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3px, .35vw, 6px);
+  padding: 18px 5px 8px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: 0;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: none;
+  cursor: pointer;
+  text-align: center;
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.periodic-element[data-category='framework'] { --element-accent: var(--orange); }
+.periodic-element[data-category='database'] { --element-accent: var(--yellow); }
+.periodic-element[data-category='tool-and-cloud'] { --element-accent: var(--teal); }
+.periodic-element[data-category='foundation'] { --element-accent: var(--teal-dark); }
+
+.periodic-element:hover {
+  z-index: 1;
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--element-accent) 48%, transparent);
+  color: var(--element-accent);
+  background: color-mix(in srgb, var(--element-accent) 10%, var(--surface));
+}
+
+.periodic-number {
+  position: absolute;
+  top: clamp(8px, .7vw, 13px);
+  left: clamp(8px, .7vw, 13px);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: clamp(9px, .8vw, 14px);
+  line-height: 1;
+}
+
+.periodic-symbol {
+  color: inherit;
+  font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif;
+  font-size: clamp(24px, 2vw, 38px);
+  font-weight: 700;
+  line-height: .96;
+  letter-spacing: -.065em;
+}
+
+.periodic-name {
+  max-width: 100%;
+  color: var(--muted);
+  font-size: clamp(11px, .82vw, 14px);
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.periodic-element:hover .periodic-number,
+.periodic-element:hover .periodic-name { color: var(--element-accent); }
+
+.periodic-element:focus-visible,
+.periodic-filter:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.periodic-detail {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  min-width: 0;
+  min-height: 430px;
+  flex-direction: column;
+  padding: clamp(20px, 1.7vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: clamp(16px, 1.4vw, 24px);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 14px 40px color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+.periodic-detail-top {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: clamp(10px, .8vw, 13px);
+  letter-spacing: .13em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.periodic-detail-symbol {
+  display: grid;
+  width: min(100%, 132px);
+  aspect-ratio: 1;
+  place-items: center;
+  align-self: center;
+  margin: clamp(20px, 2vw, 30px) auto clamp(18px, 1.8vw, 26px);
+  color: var(--on-accent);
+  background: var(--teal-dark);
+  font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif;
+  font-size: clamp(50px, 5.4vw, 78px);
+  font-weight: 700;
+  line-height: .9;
+  letter-spacing: -.08em;
+}
+
+.periodic-detail-title {
+  color: var(--ink);
+  font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif;
+  font-size: clamp(26px, 1.9vw, 36px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -.06em;
+  text-wrap: balance;
+}
+
+.periodic-detail-label {
+  margin: clamp(24px, 2.5vw, 38px) 0 10px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .15em;
+}
+
+.periodic-detail-uses {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(14px, 1vw, 17px);
+  line-height: 1.55;
+  list-style: none;
+}
+
+.periodic-detail-uses li { position: relative; padding-left: 18px; }
+.periodic-detail-uses li::before { position: absolute; left: 0; content: '–'; }
+
+.periodic-detail-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.periodic-detail-empty > span { margin-bottom: 12px; color: var(--teal-dark); font-size: 28px; }
+.periodic-detail-empty strong {
+  color: var(--ink);
+  font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif;
+  font-size: clamp(26px, 2vw, 36px);
+  font-weight: 700;
+  letter-spacing: -.05em;
+}
+.periodic-detail-empty p { max-width: 26ch; margin: 10px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.periodic-detail.has-selection { animation: periodic-detail-in .2s ease-out both; }
+
+@keyframes periodic-detail-in {
+  from { opacity: .7; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1000px) {
+  .periodic-layout { grid-template-columns: minmax(0, 1fr); }
+  .periodic-detail { position: relative; top: auto; min-height: 320px; }
+  .periodic-detail-symbol { width: clamp(106px, 17vw, 132px); }
+}
+
+@media (max-width: 860px) {
+  .periodic-section { padding-right: 6%; padding-left: 6%; }
+  .periodic-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .periodic-heading h2 { font-size: clamp(46px, 8vw, 76px); }
+  .periodic-detail { min-height: 300px; }
+}
+
+@media (max-width: 560px) {
+  .periodic-section { padding: 56px 5%; }
+  .periodic-heading { margin-bottom: 24px; }
+  .periodic-heading h2 { font-size: clamp(40px, 10vw, 58px); }
+  .periodic-filters { gap: 7px; margin-bottom: 22px; }
+  .periodic-filter { min-height: 34px; gap: 7px; padding: 0 10px; font-size: 11px; }
+  .periodic-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .periodic-element { padding: 18px 5px 9px; }
+  .periodic-symbol { font-size: clamp(28px, 8vw, 36px); }
+  .periodic-name { font-size: 11px; }
+  .periodic-detail { min-height: 310px; padding: 20px; }
+  .periodic-detail-symbol { width: 112px; margin: 20px auto; font-size: 64px; }
+}
+
+@media (max-width: 360px) {
+  .periodic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .periodic-filter, .periodic-element, .periodic-detail { transition: none; }
+  .periodic-detail.has-selection { animation: none; }
+}

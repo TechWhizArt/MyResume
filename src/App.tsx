@@ -1,6 +1,6 @@
 import './App.css'
 import './mdcss.css'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { ReactNode } from 'react'
 import type { FormEvent } from 'react'
@@ -8,9 +8,60 @@ import photographyPage from './showcase/photography.md?raw'
 import artPage from './showcase/art.md?raw'
 import musicPage from './showcase/music.md?raw'
 import videoPage from './showcase/video-editing.md?raw'
+import IdCard from './showcase/id/IdCard'
+import BundleStack from './showcase/bundle/BundleStack'
+import PeriodicTable from './showcase/periodicTable/PeriodicTable'
+import JourneySection from './showcase/journey/JourneySection'
+import ProjectScroller from './showcase/projectScroller/ProjectScroller'
+import type { ProjectShowcaseItem } from './showcase/projectScroller/ProjectScroller'
+import GooeyNav from './showcase/gooeyNav/GooeyNav'
+import TechText from './showcase/techText/TechText'
+import HoldButton from './showcase/holdButton/HoldButton'
+import './retro.css'
 
 const contactEmail = 'niharika.mailme123@gmail.com'
-const skills = ['Java', 'Spring Boot', 'JavaScript', 'React', 'SQL', 'REST APIs', 'Git']
+
+const navigationItems = [
+  { label: 'Home', href: '#home' },
+  { label: 'Skills', href: '#skills' },
+  { label: 'Work', href: '#work' },
+  { label: 'Journey', href: '#journey' },
+  { label: 'Contact', href: '#contact' },
+]
+
+function AnimatedHeadingLine({ text, className = '' }: { text: string; className?: string }) {
+  return (
+    <TechText
+      text={text}
+      fontWeight={700}
+      fontSize={150}
+      reveal="letter"
+      dashLength={4}
+      dashGap={2}
+      specks={15}
+      intro="metrics"
+      introDuration={2}
+      clickKick
+      guides={false}
+      fontFamily="'DM Sans', 'Avenir Next', Avenir, sans-serif"
+      letterSpacing={-0.055}
+      accentColor="currentColor"
+      reach={200}
+      softness={0.7}
+      lineStyle="dashed"
+      strokeWidth={1.5}
+      speed={1}
+      bounce={0.4}
+      selection
+      labels
+      color="currentColor"
+      align="left"
+      draggable
+      sweep
+      className={`tech-heading-line ${className}`.trim()}
+    />
+  )
+}
 
 function handleContactSubmit(event: FormEvent<HTMLFormElement>) {
   event.preventDefault()
@@ -23,30 +74,6 @@ function handleContactSubmit(event: FormEvent<HTMLFormElement>) {
   window.location.href = `mailto:${contactEmail}?subject=${subject}&body=${body}`
 }
 
-const education = [
-  {
-    place: 'Meerut Institute of Engineering and Technology',
-    years: '2023 — 2027',
-    course: 'B.Tech. · Computer Science (AI & ML)',
-    detail: '76.4% through Semester 6',
-    location: 'Meerut, Uttar Pradesh',
-  },
-  {
-    place: 'L.T.R. Public School',
-    years: '2022 — 2023',
-    course: 'Class 12 · Science (PCM)',
-    detail: '84%',
-    location: 'Meerut, Uttar Pradesh',
-  },
-  {
-    place: 'Everest Public School',
-    years: '2020 — 2021',
-    course: 'Class 10',
-    detail: '96%',
-    location: 'Ghaziabad, Uttar Pradesh',
-  },
-]
-
 function Sparkle({ className = '' }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 64 64" aria-hidden="true">
@@ -55,30 +82,33 @@ function Sparkle({ className = '' }: { className?: string }) {
   )
 }
 
-function ProfileIllustration() {
-  return (
-    <svg className="profile-art" viewBox="0 0 520 520" role="img" aria-label="Abstract illustrated portrait with a yellow sun and teal shapes">
-      <circle cx="337" cy="170" r="125" fill="var(--yellow)" />
-      <path d="M0 416 109 267l74 77 92-148 116 144 57-57 72 133v104H0Z" fill="var(--teal-dark)" />
-      <path d="M95 520c7-116 41-186 101-210l57-18 73 20c66 23 96 91 102 208Z" fill="var(--orange)" />
-      <path d="M170 327c20-38 44-56 83-56 39 0 64 19 83 56l-39 48h-89Z" fill="#f2c5a1" />
-      <path d="M175 282c-25-36-7-100 15-130 29-40 91-53 134-22 36 26 48 80 34 125-7-19-18-32-34-43-31 22-80 32-130 24-3 18-9 34-19 46Z" fill="var(--ink)" />
-      <path d="M180 205c-18-19-36-12-37 10-1 21 13 39 31 39m174-49c18-19 36-12 37 10 1 21-13 39-31 39" fill="#e9a883" />
-      <path d="M194 227c14-14 29-15 44-5m53 0c15-10 30-9 44 5" fill="none" stroke="var(--ink)" strokeWidth="8" strokeLinecap="round" />
-      <path d="M253 251c11 8 24 8 36 0" fill="none" stroke="#9c4d3c" strokeWidth="6" strokeLinecap="round" />
-      <path d="m218 343 40 47 42-47 37 21-34 50h-90l-31-51Z" fill="var(--paper)" />
-      <path d="M257 390v130" stroke="var(--teal-dark)" strokeWidth="8" />
-      <rect x="253" y="391" width="8" height="8" rx="4" fill="var(--yellow)" />
-      <path d="M156 473h216" stroke="var(--paper)" strokeWidth="3" opacity=".75" />
-      <rect x="345" y="409" width="119" height="111" rx="8" fill="var(--paper)" stroke="var(--ink)" strokeWidth="6" />
-      <path d="M365 438h79m-79 17h79m-79 17h58" stroke="var(--teal)" strokeWidth="4" />
-    </svg>
-  )
-}
 
 function personalityAsset(path: string) {
   return `${import.meta.env.BASE_URL}${path.replace(/^public\//, '')}`
 }
+
+const selectedWorkProjects: ProjectShowcaseItem[] = [
+  {
+    title: 'ShopSphere',
+    category: 'MICROSERVICES · E-COMMERCE',
+    subtitle: 'A full-stack shopping platform.',
+    description: 'Secure user and order management for a modern storefront.',
+    features: ['Secure user and order management', 'Microservices architecture', 'Full-stack shopping experience'],
+    image: personalityAsset('public/project-previews/shopsphere.svg'),
+    imageAlt: 'ShopSphere storefront interface preview',
+    tags: ['Spring Boot', 'Microservices', 'React', 'MySQL'],
+  },
+  {
+    title: 'CloudVault',
+    category: 'WEB APP · CLOUD',
+    subtitle: 'Your files, safely in one place.',
+    description: 'Cloud file storage with authentication, file management, and 28 GB of storage.',
+    features: ['Secure authentication and file management', '28 GB of cloud storage', 'File delivery with Cloudinary'],
+    image: personalityAsset('public/project-previews/cloudvault.svg'),
+    imageAlt: 'CloudVault cloud storage dashboard preview',
+    tags: ['React', 'Firebase', 'Cloudinary'],
+  },
+]
 
 type MusicTrack = { title: string; src: string }
 
@@ -181,8 +211,16 @@ function MusicPlayer({ tracks }: { tracks: MusicTrack[] }) {
   )
 }
 
-const artCategories = ['DIY', 'Watercolor', 'Sketch (Pen/Pencil)'] as const
-type Artwork = { title: string; image: string; category: (typeof artCategories)[number] }
+const artCategories = ['Sketch', 'Watercolor painting'] as const
+type Artwork = { image: string; category: (typeof artCategories)[number] }
+
+function getArtworkIntro(markdown: string): string[] {
+  const intro = markdown.split(/^##\s+/m, 1)[0]
+  return intro
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.split('\n').filter((line) => !/^#\s+/.test(line.trim())).join(' ').trim())
+    .filter(Boolean)
+}
 
 function getArtworks(markdown: string): Artwork[] {
   let category: Artwork['category'] | null = null
@@ -193,20 +231,21 @@ function getArtworks(markdown: string): Artwork[] {
       category = artCategories.find((item) => item.toLowerCase() === heading[1].trim().toLowerCase()) ?? null
       return
     }
-    const image = /^!\[([^\]]+)\]\((public\/[^)]+)\)$/.exec(line.trim())
-    if (category && image) artworks.push({ title: image[1], image: image[2], category })
+    const image = /^!\[[^\]]*\]\((public\/[^)]+)\)$/.exec(line.trim())
+    if (category && image) artworks.push({ image: image[1], category })
   })
   return artworks
 }
 
 function ArtGallery({ markdown }: { markdown: string }) {
   const [activeCategory, setActiveCategory] = useState<'All' | (typeof artCategories)[number]>('All')
-  const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null)
+  const intro = getArtworkIntro(markdown)
   const artworks = getArtworks(markdown)
   const visibleArtworks = activeCategory === 'All' ? artworks : artworks.filter((artwork) => artwork.category === activeCategory)
 
   return (
     <section className="art-gallery" aria-label="Artwork gallery">
+      {intro.length > 0 && <div className="art-intro">{intro.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>}
       <div className="art-filters" role="group" aria-label="Filter artwork by category">
         {(['All', ...artCategories] as const).map((category) => (
           <button className={activeCategory === category ? 'is-active' : ''} type="button" key={category} aria-pressed={activeCategory === category} onClick={() => setActiveCategory(category)}>{category}</button>
@@ -214,23 +253,13 @@ function ArtGallery({ markdown }: { markdown: string }) {
       </div>
       {visibleArtworks.length ? (
         <div className="art-grid">
-          {visibleArtworks.map((artwork, index) => (
-            <button className={`art-card art-card-${index % 4}`} key={artwork.image} type="button" onClick={() => setSelectedArtwork(artwork)} aria-label={`View ${artwork.title}`}>
-              <img src={personalityAsset(artwork.image)} alt={artwork.title} />
-              <span className="art-card-caption"><strong>{artwork.title}</strong><small>{artwork.category}</small></span>
-            </button>
+          {visibleArtworks.map((artwork) => (
+            <figure className="art-card" key={artwork.image}>
+              <img src={personalityAsset(artwork.image)} alt={artwork.category} />
+            </figure>
           ))}
         </div>
       ) : <p className="art-empty-state">No pieces in this collection yet.</p>}
-      {selectedArtwork && (
-        <div className="artwork-lightbox" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedArtwork(null) }}>
-          <button className="artwork-lightbox-close" type="button" aria-label="Close artwork" onClick={() => setSelectedArtwork(null)}>×</button>
-          <figure>
-            <img src={personalityAsset(selectedArtwork.image)} alt={selectedArtwork.title} />
-            <figcaption><strong>{selectedArtwork.title}</strong><span>{selectedArtwork.category}</span></figcaption>
-          </figure>
-        </div>
-      )}
     </section>
   )
 }
@@ -259,6 +288,12 @@ function renderMarkdown(markdown: string): ReactNode[] {
   const lines = markdown.split('\n')
   const blocks: ReactNode[] = []
   let list: string[] = []
+  let images: ReactNode[] = []
+  let driveVideoCount = 0
+  const flushImages = () => {
+    if (images.length) blocks.push(<div className="showcase-gallery" key={`gallery-${blocks.length}`}>{images}</div>)
+    images = []
+  }
   const flushList = () => {
     if (list.length) {
       const tracks = list.map((item) => {
@@ -279,29 +314,39 @@ function renderMarkdown(markdown: string): ReactNode[] {
     if (!line) { flushList(); return }
     const heading = /^(#{1,3})\s+(.+)$/.exec(line)
     const image = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(line)
+    const drivePreview = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)\/preview(?:\?[^\s]*)?$/.exec(line)
     const youtube = /^\[([^\]]+)\]\((https?:\/\/(?:www\.)?(?:youtu\.be\/|youtube\.com\/watch\?v=)([\w-]+)[^)]*)\)$/.exec(line)
     const link = /^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/.exec(line)
     const bullet = /^[-*]\s+(.+)$/.exec(line)
     if (heading) {
       flushList()
+      flushImages()
       const Tag = `h${heading[1].length + 1}` as 'h2' | 'h3' | 'h4'
       blocks.push(<Tag key={`heading-${index}`}>{heading[2]}</Tag>)
     } else if (image) {
       flushList()
-      blocks.push(<figure className="showcase-figure" key={`image-${index}`}><img src={personalityAsset(image[2])} alt={image[1]} /><figcaption>{image[1]}</figcaption></figure>)
+      images.push(<figure className="showcase-figure" key={`image-${index}`}><img src={personalityAsset(image[2])} alt={image[1]} />{image[1] && <figcaption>{image[1]}</figcaption>}</figure>)
+    } else if (drivePreview) {
+      flushList()
+      driveVideoCount += 1
+      images.push(<figure className="showcase-figure showcase-drive-video" key={`drive-video-${index}`}><iframe src={`https://drive.google.com/file/d/${drivePreview[1]}/preview`} title={`Photography video ${driveVideoCount}`} loading="lazy" allow="autoplay; fullscreen" allowFullScreen /></figure>)
     } else if (youtube) {
       flushList()
+      flushImages()
       blocks.push(<div className="showcase-video" key={`video-${index}`}><iframe src={`https://www.youtube-nocookie.com/embed/${youtube[3]}`} title={youtube[1]} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /><a href={youtube[2]} target="_blank" rel="noreferrer">OPEN ON YOUTUBE ↗</a></div>)
     } else if (link) {
       flushList()
+      flushImages()
       blocks.push(<p key={`link-${index}`}><a href={link[2]} target="_blank" rel="noreferrer">{link[1]} ↗</a></p>)
-    } else if (bullet) list.push(bullet[1])
+    } else if (bullet) { flushImages(); list.push(bullet[1]) }
     else {
       flushList()
+      flushImages()
       blocks.push(<p key={`paragraph-${index}`}>{line}</p>)
     }
   })
   flushList()
+  flushImages()
   return blocks
 }
 
@@ -325,104 +370,125 @@ const collageHighlights = [
 ]
 
 function App() {
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    if (typeof window === 'undefined') return 'light'
+    const saved = window.localStorage.getItem('portfolio-theme')
+    if (saved === 'light' || saved === 'dark') return saved
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  })
+  const [palette, setPalette] = useState<'teal' | 'creative'>(() => {
+    if (typeof window === 'undefined') return 'teal'
+    return window.localStorage.getItem('portfolio-palette') === 'creative' ? 'creative' : 'teal'
+  })
   const [activeHobby, setActiveHobby] = useState<string | null>(null)
+  const [personalityOpen, setPersonalityOpen] = useState(false)
+  const designerGateRef = useRef<HTMLButtonElement>(null)
+  const personalityCloseRef = useRef<HTMLButtonElement>(null)
   const showcaseId = activeHobby === 'palette' ? 'art' : activeHobby
   const selectedShowcase = showcaseId ? showcases[showcaseId] : undefined
-
+  const nextPalette = palette === 'teal' ? 'creative' : 'teal'
+  const paletteName = palette === 'teal' ? 'steel teal' : 'creative sunshine'
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    window.localStorage.setItem('portfolio-theme', theme)
+  }, [theme])
+  useEffect(() => {
+    document.documentElement.dataset.palette = palette
+    window.localStorage.setItem('portfolio-palette', palette)
+  }, [palette])
+  useEffect(() => {
+    if (!personalityOpen) return
+    const previousBodyOverflow = document.body.style.overflow
+    const previousRootOverflow = document.documentElement.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+    window.requestAnimationFrame(() => personalityCloseRef.current?.focus())
+    return () => {
+      document.body.style.overflow = previousBodyOverflow
+      document.documentElement.style.overflow = previousRootOverflow
+    }
+  }, [personalityOpen])
   function openShowcase(id: string) {
     setActiveHobby(activeHobby === id ? null : id)
   }
 
   return (
-    <div className="portfolio">
+    <div className="portfolio" data-theme={theme} data-palette={palette}>
       <header className="topbar">
-        <a className="wordmark" href="#home" aria-label="Niharika, home">N<span>.</span></a>
-        <span className="topbar-note">DEVELOPER IN THE MAKING · MEERUT, INDIA</span>
-        <nav aria-label="Main navigation">
-          <a href="#about">ABOUT</a>
-          <a href="#education">EDUCATION</a>
-          <a href="#work">WORK</a>
-          <a href="#personality">PERSONALITY</a>
-          <a href="#contact">CONTACT</a>
-        </nav>
+        <a className="wordmark" href="#home" aria-label="Niharika, home">Ni</a>
+        <span className="topbar-note">Niharika</span>
+        <GooeyNav
+          items={navigationItems}
+          initialActiveIndex={0}
+          theme={theme}
+          color={palette === 'creative' ? (theme === 'dark' ? '#e5bb25' : '#428f98') : (theme === 'dark' ? '#d39271' : '#864e3e')}
+          activeTextColor={palette === 'creative' ? '#192522' : (theme === 'dark' ? '#292d28' : '#f8efdd')}
+          size="sm"
+          frame
+          particleCount={15}
+          spread={60}
+          animationTime={600}
+          timeVariance={300}
+          gooeyness={0.5}
+          wobble={0.5}
+          hoverEffect={false}
+          onChange={(index, item) => console.log(index, item.label)}
+        />
+        <button
+          className="palette-toggle"
+          type="button"
+          aria-label={`Switch to ${nextPalette === 'creative' ? 'creative sunshine' : 'steel teal'} palette`}
+          title={`Color palette: ${paletteName}. Switch to ${nextPalette === 'creative' ? 'creative sunshine' : 'steel teal'}`}
+          onClick={() => setPalette(nextPalette)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.4 1.4 0 0 1 1-2.4H17a4 4 0 0 0 4-4c0-4.5-4-8.2-9-8.2Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="10" cy="6.8" r="1"/><circle cx="14" cy="6.8" r="1"/><circle cx="17" cy="10" r="1"/></svg>
+        </button>
+        <button
+          className="theme-toggle"
+          type="button"
+          aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+          title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+          aria-pressed={theme === 'dark'}
+          onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+        >
+          {theme === 'light' ? (
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z" /></svg>
+          ) : (
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
+          )}
+        </button>
       </header>
 
       <main id="home">
         <section id="about" className="intro-panel first-page" aria-labelledby="intro-title">
           <div className="intro-copy">
-            <p className="eyebrow light">A LITTLE INTRODUCTION</p>
-            <h2 id="intro-title">HELLO,<br />I’M <span>NIHARIKA</span><i>.</i></h2>
-            <div className="intro-bottom">
-              <span className="scribble" aria-hidden="true">✳</span>
-              <p>A computer science student who loves turning tricky problems into useful, human-friendly software. Currently learning, building, and asking “what if?”</p>
+
+            <h2 className="tech-heading-a11y" id="intro-title">Curious questions. Useful software.</h2>
+            <div className="tech-heading-lines tech-heading-intro" aria-hidden="true">
+              <AnimatedHeadingLine text="Curious questions." className="tech-heading-intro-first" />
+              <AnimatedHeadingLine text="Useful software." className="tech-heading-intro-second" />
+            </div>
+            <p className="intro-description">I’m a software developer passionate about building meaningful digital experiences. I work with Java, Spring Boot, React, and explore the possibilities of AI and machine learning. I love learning new technologies and bringing ideas to life, one project at a time.</p>
+            <div className="intro-actions">
+              <a className="intro-action intro-action-primary" href="#contact">Let’s talk <span aria-hidden="true">↗</span></a>
+              <a className="intro-action intro-action-secondary" href="#work">View Projects <span aria-hidden="true">↗</span></a>
             </div>
           </div>
-          <div className="portrait-frame"><ProfileIllustration /><span className="portrait-caption">CURIOUS BY DEFAULT ↗</span></div>
           <span className="intro-sun" aria-hidden="true" />
+          <IdCard theme={theme} palette={palette} />
         </section>
 
-        <section id="education" className="education paper" aria-labelledby="education-title">
-          <div className="section-heading">
-            <p className="eyebrow">THE LEARNING YEARS</p>
-          </div>
-          <h2 id="education-title">EDUCATION<span>.</span></h2>
-          <div className="education-grid">
-            {education.map((item) => (
-              <article className="education-card" key={item.place}>
-                <span className="education-years">{item.years}</span>
-                <h3>{item.place}</h3>
-                <p className="education-location">{item.location}</p>
-                <p className="education-course">{item.course}</p>
-                <p className="education-detail" title="Academic achievement">
-                  {item.detail.split(/(\d+(?:\.\d+)?%)/).map((part, index) =>
-                    /\d+(?:\.\d+)?%/.test(part) ? <strong className="card-index" key={index}>{part}</strong> : part,
-                  )}
-                </p>
-              </article>
-            ))}
-          </div>
-        </section>
+        <PeriodicTable />
 
-        <section id="work" className="work-section" aria-labelledby="work-title">
+        <section id="work" className="work-section has-project-scroller" aria-labelledby="work-title">
           <div className="work-heading">
             <div><p className="eyebrow light">SOME THINGS I’VE BEEN MAKING</p><h2 id="work-title">SELECTED<br />WORK<span>.</span></h2></div>
             <Sparkle className="work-sparkle" />
           </div>
-          <div className="project-grid">
-            <article className="project-card project-shop">
-              <div className="project-visual shop-visual"><span className="shop-orbit orbit-a" /><span className="shop-orbit orbit-b" /><span className="shop-cube">S</span><span className="visual-label">01 — IN DEVELOPMENT</span></div>
-              <div className="project-meta"><div><p className="eyebrow">MICROSERVICES · E-COMMERCE</p><h3>ShopSphere</h3></div><span className="project-arrow">↗</span></div>
-              <p className="project-description">A full-stack shopping platform with secure user and order management.</p>
-              <ul className="tag-list"><li>Spring Boot</li><li>Microservices</li><li>React</li><li>MySQL</li></ul>
-            </article>
-            <article className="project-card project-vault">
-              <div className="project-visual vault-visual"><div className="vault-window"><div className="vault-top"><i /><i /><i /></div><div className="vault-files"><b>PDF</b><b>IMG</b><b>DOC</b></div><div className="vault-meter"><span /></div><small>28 GB · YOUR SPACE</small></div><span className="visual-label">02 — CLOUD STORAGE</span></div>
-              <div className="project-meta"><div><p className="eyebrow">WEB APP · CLOUD</p><h3>CloudVault</h3></div><span className="project-arrow">↗</span></div>
-              <p className="project-description">A cloud file storage app with authentication, file management, and 28 GB of storage.</p>
-              <ul className="tag-list"><li>React</li><li>Firebase</li><li>Cloudinary</li></ul>
-            </article>
-          </div>
-          <div className="skills-note" role="region" aria-label="Technologies in my toolkit">
-            <div className="skills-strip-heading"><span>IN MY TOOLKIT</span><span>THE THINGS I BUILD WITH ↘</span></div>
-            <div className="skills-marquee">
-              <div className="skills-track">
-                {[0, 1].map((copy) => (
-                  <ul className="skills-list" aria-hidden={copy === 1} key={copy}>
-                    {skills.map((skill, index) => <li key={skill}><span className="skill-index">0{index + 1}</span>{skill}<span className="skill-spark" aria-hidden="true">✳</span></li>)}
-                  </ul>
-                ))}
-              </div>
-            </div>
-          </div>
+          <ProjectScroller items={selectedWorkProjects} />
         </section>
 
-        <section className="experience paper" aria-labelledby="experience-title">
-          <div className="experience-title"><p className="eyebrow">WORK EXPERIENCE</p><h2 id="experience-title">WHERE I’VE<br /><span>CONTRIBUTED.</span></h2></div>
-          <div className="experience-list">
-            <article className="experience-item"><div className="experience-item-top"><span className="experience-date">OCT — NOV 2026</span><span className="experience-mark">01</span></div><div className="experience-copy"><h3>Java Development Intern</h3><p className="experience-org">Oasis Infobyte <span>· Remote</span></p><p className="experience-description">Built three Java projects across Core Java, OOP, and Spring Boot. Recognized as a Star Performer.</p></div></article>
-            <article className="experience-item"><div className="experience-item-top"><span className="experience-date">SEP 2025 — JAN 2026</span><span className="experience-mark">02</span></div><div className="experience-copy"><h3>Technical Head</h3><p className="experience-org">Echoes <span>· MIET Meerut</span></p><p className="experience-description">Led six volunteers, co-organized a 30-hour hackathon for 200+ participants, and grew the club website to 100+ users.</p></div></article>
-          </div>
-        </section>
+        <JourneySection />
 
         <section className="certifications paper" aria-labelledby="certifications-title">
           <div className="certifications-heading">
@@ -437,7 +503,101 @@ function App() {
           </div>
         </section>
 
-        <section id="personality" className="personality-section" aria-label="Personality collage">
+
+        <footer id="contact" className="contact-panel" aria-labelledby="contact-title">
+          {/* <BundleStack /> */}
+          <div className="contact-layout">
+            <div className="contact-intro">
+              <p className="eyebrow light">HAVE A GOOD ONE IN MIND?</p>
+              <h2 className="tech-heading-a11y" id="contact-title">LET’S CONNECT.</h2>
+              <div className="tech-heading-lines tech-heading-contact" aria-hidden="true">
+                <AnimatedHeadingLine text="LET’S" className="tech-heading-contact-first" />
+                <AnimatedHeadingLine text="CONNECT." className="tech-heading-contact-second" />
+              </div>
+              <div className="social-block">
+
+                <div className="social-links" aria-label="Social profiles">
+                  <a className="contact-email" href={`mailto:${contactEmail}`} aria-label={`Email ${contactEmail}`}>
+                    <svg className="contact-app-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.75 5.75h16.5v12.5H3.75z" /><path d="m4.5 6.5 7.5 6 7.5-6" /></svg>
+                  </a>
+                  <a className="social-github" href="https://github.com/TechWhizArt" target="_blank" rel="noreferrer" aria-label="GitHub">
+                    <svg className="contact-app-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.54v-2.08c-3.1.68-3.76-1.32-3.76-1.32-.5-1.29-1.24-1.63-1.24-1.63-1.02-.7.08-.69.08-.69 1.12.08 1.72 1.15 1.72 1.15 1 1.71 2.62 1.22 3.26.93.1-.72.39-1.22.71-1.5-2.48-.28-5.09-1.24-5.09-5.53 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.95 0 0 .94-.3 3.06 1.15a10.65 10.65 0 0 1 5.57 0c2.13-1.45 3.06-1.15 3.06-1.15.61 1.53.23 2.67.12 2.95.72.78 1.14 1.78 1.14 3.01 0 4.3-2.61 5.24-5.1 5.52.4.35.76 1.02.76 2.06v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" /></svg>
+                  </a>
+                  <a className="social-linkedin" href="https://linkedin.com/in/niharika-nika" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+                    <svg className="contact-app-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.25 8.25a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM3.5 9.75h3.5V20.5H3.5zM9.25 9.75h3.35v1.47h.05c.47-.89 1.61-1.83 3.31-1.83 3.54 0 4.19 2.33 4.19 5.35v5.76h-3.5v-5.11c0-1.22-.02-2.8-1.71-2.8-1.72 0-1.99 1.34-1.99 2.71v5.2h-3.5V9.75Z" /></svg>
+                  </a>
+                  <a className="social-leetcode" href="https://leetcode.com/u/ihatebugs27" target="_blank" rel="noreferrer" aria-label="LeetCode">
+                    <svg className="contact-app-icon contact-app-icon-leetcode" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.1 3.1-7.2 7.2a4.9 4.9 0 0 0 0 6.9l3.7 3.7a4.9 4.9 0 0 0 6.9 0l2.2-2.2" /><path d="m9.5 7.8 6.8 6.8M10.5 16.5h9" /></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <form className="contact-form" onSubmit={handleContactSubmit}>
+              <div className="form-window-bar"><span className="window-dots" aria-hidden="true"><i /><i /><i /></span><span>NEW MESSAGE</span><span className="form-window-index">01 / SAY HELLO</span></div>
+              <div className="form-fields">
+                <label htmlFor="contact-name">YOUR NAME</label>
+                <input id="contact-name" name="name" type="text" placeholder="What should I call you?" autoComplete="name" required />
+                <label htmlFor="contact-source">HOW DID YOU HEAR ABOUT ME?</label>
+                <input id="contact-source" name="source" type="text" placeholder="A friend, LinkedIn, a project…" />
+                <label htmlFor="contact-message">YOUR MESSAGE</label>
+                <textarea id="contact-message" name="message" placeholder="Tell me a little about what you have in mind…" rows={4} required />
+                <button className="contact-send" type="submit">SEND MESSAGE <span aria-hidden="true">↗</span></button>
+                <p className="form-note">Your email app will open with your message ready to send.</p>
+              </div>
+            </form>
+          </div>
+          <div className="designer-gate">
+            <p id="designer-gate-hint">But hey, there's more to me than code.</p>
+            <HoldButton
+              buttonRef={(button) => { designerGateRef.current = button }}
+              className="designer-gate-button"
+              aria-expanded={personalityOpen}
+              aria-controls="personality-reveal"
+              doneLabel="Designer side revealed"
+              backgroundColor="var(--surface)"
+              fillColor="var(--teal-dark)"
+              textColor="var(--ink)"
+              fillTextColor="var(--on-accent)"
+              size="md"
+              radius={14}
+              fillDirection="right"
+              holdTime={2000}
+              releaseTime={200}
+              pressScale={0.97}
+              wave
+              waveAmplitude={6}
+              glow
+              resetAfter={1200}
+              onHold={() => {
+                setActiveHobby(null)
+                setPersonalityOpen(true)
+              }}
+            >Hold to reveal my designer side</HoldButton>
+          </div>
+          <div className="contact-bottom"><span>BUILDING THINGS · MEERUT, INDIA</span><span>© {new Date().getFullYear()} NIHARIKA</span></div>
+          <Sparkle className="contact-star" />
+        </footer>
+        <div
+          id="personality-reveal"
+          className={`personality-reveal${personalityOpen ? ' is-open' : ''}`}
+          role="dialog"
+          aria-modal={personalityOpen}
+          aria-label="Designer side"
+          aria-hidden={!personalityOpen}
+          inert={!personalityOpen}
+        >
+          <section id="personality" className="personality-section" aria-label="Personality collage">
+            <button
+              ref={personalityCloseRef}
+              className="personality-section-close"
+              type="button"
+              aria-label="Close designer side"
+              onClick={() => {
+                setActiveHobby(null)
+                setPersonalityOpen(false)
+                window.requestAnimationFrame(() => designerGateRef.current?.focus())
+              }}
+            >×</button>
           <div className="personality-collage">
             {collageDecorations.map((decoration) => (
               <img className={`collage-decoration ${decoration.className}`} src={personalityAsset(decoration.image)} alt="" key={decoration.className} />
@@ -478,40 +638,9 @@ function App() {
             </div>,
             document.body,
           ) : null}
-        </section>
+          </section>
+        </div>
 
-        <footer id="contact" className="contact-panel" aria-labelledby="contact-title">
-          <div className="contact-layout">
-            <div className="contact-intro">
-              <p className="eyebrow light">HAVE A GOOD ONE IN MIND?</p>
-              <h2 id="contact-title">LET’S<br /><span>CONNECT.</span></h2>
-              <a className="contact-email" href={`mailto:${contactEmail}`}>{contactEmail} <span>↗</span></a>
-              <div className="social-block">
-                <p className="social-heading">FIND ME AROUND THE WEB <span>↘</span></p>
-                <div className="social-links" aria-label="Social profiles">
-                  <a className="social-github" href="https://github.com/TechWhizArt" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-                  <a className="social-linkedin" href="https://linkedin.com/in/niharika-nika" target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
-                  <a className="social-leetcode" href="https://leetcode.com/u/ihatebugs27" target="_blank" rel="noreferrer">LeetCode <span aria-hidden="true">↗</span></a>
-                </div>
-              </div>
-            </div>
-            <form className="contact-form" onSubmit={handleContactSubmit}>
-              <div className="form-window-bar"><span className="window-dots" aria-hidden="true"><i /><i /><i /></span><span>NEW MESSAGE</span><span className="form-window-index">01 / SAY HELLO</span></div>
-              <div className="form-fields">
-                <label htmlFor="contact-name">YOUR NAME</label>
-                <input id="contact-name" name="name" type="text" placeholder="What should I call you?" autoComplete="name" required />
-                <label htmlFor="contact-source">HOW DID YOU HEAR ABOUT ME?</label>
-                <input id="contact-source" name="source" type="text" placeholder="A friend, LinkedIn, a project…" />
-                <label htmlFor="contact-message">YOUR MESSAGE</label>
-                <textarea id="contact-message" name="message" placeholder="Tell me a little about what you have in mind…" rows={4} required />
-                <button className="contact-send" type="submit">SEND MESSAGE <span aria-hidden="true">↗</span></button>
-                <p className="form-note">Your email app will open with your message ready to send.</p>
-              </div>
-            </form>
-          </div>
-          <div className="contact-bottom"><span>BUILDING THINGS · MEERUT, INDIA</span><span>© {new Date().getFullYear()} NIHARIKA</span></div>
-          <Sparkle className="contact-star" />
-        </footer>
       </main>
     </div>
   )

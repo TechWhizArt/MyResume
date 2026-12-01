@@ -1,0 +1,20 @@
+/* Adjust the footer bundle position and size here. */
+.footer-bundle {
+  position: absolute;
+  z-index: 3;
+  top: calc(82px - clamp(145px, 16vw, 190px));
+  right: 8.5%;
+  width: clamp(145px, 16vw, 190px);
+  aspect-ratio: 1;
+  color: var(--yellow);
+  transform: rotate(8deg);
+  transform-origin: 50% 12%;
+}
+
+@media (max-width: 760px) {
+  .footer-bundle {
+    top: -59px;
+    right: 7%;
+    width: 122px;
+  }
+}
