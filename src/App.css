@@ -1,7 +1,7 @@
 /* Page shell */
 #root {
   width: 100%;
-  min-height: 100vh;
+  height: 100vh;
 }
 .portfolio {
   width: 100%;
@@ -195,9 +195,10 @@
   max-width: 590px;
   margin: 23px 0 0;
   color: rgba(243, 239, 205, .82);
-  font-size: 16px;
+  font-size: 12px;
   line-height: 1.75;
   padding-left: 15px;
+
 }
 
 .intro-actions {
@@ -268,7 +269,7 @@
 
   .intro-description {
     max-width: 500px;
-    font-size: 12px;
+    font-size: 12px !important;
     line-height: 1.6;
   }
 
@@ -302,6 +303,7 @@
     padding-inline: 12px;
     font-size: 11px;
   }
+
 }
 
 
@@ -339,6 +341,7 @@
   color: var(--orange);
   transform: rotate(14deg);
 }
+
 /* Selected work card and arc styles live in showcase/arcList/ArcList.css. */
 
 /* Contact section */
@@ -623,197 +626,9 @@
   }
 }
 
-/* Certifications section */
-.certifications {
-  position: relative;
-  padding: 78px 8.5% 88px;
-  overflow: hidden;
-  background-image:
-    radial-gradient(rgba(83, 76, 40, .075) .55px, transparent .75px),
-    linear-gradient(180deg, rgba(223, 122, 69, .045), transparent 32%);
-  background-size: 5px 5px, auto;
-}
-.certifications-heading {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 39px;
-}
-.certifications-heading::after {
-  position: absolute;
-  right: 0;
-  bottom: -17px;
-  left: 0;
-  height: 1px;
-  background: repeating-linear-gradient(to right, rgba(28, 39, 36, .25) 0 5px, transparent 5px 10px);
-  content: '';
-}
-.certifications-heading h2 {
-  margin: 0;
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: clamp(56px, 8vw, 105px);
-  font-weight: 700;
-  line-height: .85;
-  letter-spacing: -.035em;
-}
-.certifications-heading h2 span { color: var(--teal); }
-.certifications-mark {
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  border: 1px solid var(--orange);
-  border-radius: 50%;
-  color: var(--orange);
-  font-size: 43px;
-  transform: rotate(12deg);
-}
-.certification-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
-.cert-card {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  min-height: 174px;
-  padding: 23px 27px;
-  overflow: hidden;
-  border: 1px solid rgba(28, 39, 36, .19);
-  border-bottom: 3px solid var(--teal);
-  background-color: rgba(255, 255, 255, .31);
-  background-image: radial-gradient(rgba(28, 39, 36, .07) .6px, transparent .8px);
-  background-size: 6px 6px;
-  box-shadow: 4px 5px 0 rgba(28, 39, 36, .055);
-  transition: transform .22s ease, box-shadow .22s ease;
-}
-.cert-card::after {
-  position: absolute;
-  top: 0;
-  right: 70px;
-  bottom: 0;
-  border-right: 1px dashed rgba(28, 39, 36, .2);
-  content: '';
-}
-.cert-card:hover {
-  transform: translateY(-4px) rotate(-.35deg);
-  box-shadow: 7px 9px 0 rgba(28, 39, 36, .1);
-}
-.cert-card-icon {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  flex: 0 0 64px;
-  width: 64px;
-  height: 64px;
-  border: 2px solid currentColor;
-  border-radius: 50%;
-  color: var(--teal-dark);
-  background: rgba(243, 239, 205, .13);
-  box-shadow: 0 0 0 5px rgba(23, 110, 114, .08);
-  font-family: var(--mono);
-  font-size: 14px;
-  font-weight: 500;
-}
-.cert-card-icon span { color: var(--orange); }
-.cert-card .java-icon {
-  color: var(--orange);
-  font-family: var(--display);
-  font-size: 32px;
-  font-weight: 700;
-}
-.cert-card .award-icon { color: #a27b00; font-size: 25px; }
-.cert-card > div { position: relative; z-index: 1; }
-.cert-card-type {
-  margin: 0 0 6px;
-  color: var(--teal-dark);
-  font-family: var(--mono);
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: .1em;
-}
-.cert-card h3 {
-  margin: 0;
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: 23px;
-  font-weight: 600;
-  line-height: 1.02;
-}
-.cert-card-note {
-  margin: 9px 0 0;
-  color: #545443;
-  font-size: 12px;
-  line-height: 1.5;
-}
-.cert-card-number {
-  position: absolute;
-  right: 15px;
-  bottom: 13px;
-  z-index: 1;
-  padding: 4px 6px;
-  color: var(--teal-dark);
-  background: var(--paper);
-  font-family: var(--mono);
-  font-size: 9px;
-}
-@media (max-width: 760px) {
-  .certifications {
-    padding: 66px 6% 72px;
-  }
-}
-@media (max-width: 520px) {
-  .certifications {
-    padding: 61px 7% 67px;
-  }
-  .certifications-heading {
-    margin-bottom: 28px;
-  }
-  .certifications-heading h2 {
-    font-size: clamp(52px, 14vw, 73px);
-  }
-  .certifications-mark {
-    width: 48px;
-    height: 48px;
-    font-size: 30px;
-  }
-  .certification-grid {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-  .cert-card {
-    min-height: 132px;
-    gap: 16px;
-    padding: 19px 17px;
-  }
-  .cert-card-icon {
-    flex-basis: 50px;
-    width: 50px;
-    height: 50px;
-  }
-  .cert-card h3 {
-    font-size: 21px;
-  }
-  .cert-card-note {
-    font-size: 11px;
-  }
-  .cert-card::after {
-    right: 54px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *, *::before, *::after {
-    transition-duration: .01ms !important;
-  }
-}
+
+
+
 
 /* Personality collage section */
 .personality-section {

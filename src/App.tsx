@@ -16,8 +16,11 @@ import GooeyNav from './showcase/gooeyNav/GooeyNav'
 import TechText from './showcase/techText/TechText'
 import HoldButton from './showcase/holdButton/HoldButton'
 import './retro.css'
+import Certifications from './showcase/certificate/certifications'
 
 const contactEmail = 'niharika.mailme123@gmail.com'
+// Set false to restore the previous static accolades cards below.
+const USE_NEW_CERTIFICATIONS = true
 
 const navigationItems = [
   { label: 'Home', href: '#home' },
@@ -518,20 +521,13 @@ function App() {
 
         <JourneySection />
 
-        <section className="certifications paper" aria-labelledby="certifications-title">
-          <div className="certifications-heading">
-            <div><p className="eyebrow">MILESTONES & MOMENTUM</p><h2 id="certifications-title">PROFESSIONAL<br /><span>ACCOLADES.</span></h2></div>
-            <span className="certifications-mark" aria-hidden="true">✳</span>
-          </div>
-          <div className="certification-grid">
-            <article className="cert-card cert-card-primary"><span className="cert-card-icon">AWS</span><div><p className="cert-card-type">CERTIFICATION</p><h3>AWS Certified<br />Cloud Practitioner</h3><p className="cert-card-note">CLF-C02 · Valid 2026–2029</p></div><span className="cert-card-number">01</span></article>
-            <article className="cert-card"><span className="cert-card-icon java-icon">J</span><div><p className="cert-card-type">COURSE CERTIFICATE</p><h3>Programming<br />in Java</h3><p className="cert-card-note">NPTEL · June–November 2023</p></div><span className="cert-card-number">02</span></article>
-            <article className="cert-card"><span className="cert-card-icon award-icon">★</span><div><p className="cert-card-type">COMPETITION</p><h3>CaseQuest 2024<br />Semifinalist</h3><p className="cert-card-note">Organized by Grant Thornton Bharat</p></div><span className="cert-card-number">03</span></article>
-            <article className="cert-card cert-card-stat"><span className="cert-card-icon">100<span>+</span></span><div><p className="cert-card-type">PRACTICE, ON REPEAT</p><h3>LeetCode<br />problems solved</h3><p className="cert-card-note">Data Structures & Algorithms · Java</p></div><span className="cert-card-number">04</span></article>
-          </div>
-        </section>
+        {USE_NEW_CERTIFICATIONS ? <Certifications /> : (
+          <section className="certifications paper" aria-labelledby="certifications-title">
+            
+          </section>
+        )}
 
-
+          {/* Footer to contact */}
         <footer id="contact" className="contact-panel" aria-labelledby="contact-title">
           {/* <BundleStack /> */}
           <div className="contact-layout">
@@ -605,6 +601,8 @@ function App() {
           <div className="contact-bottom"><span>BUILDING THINGS · MEERUT, INDIA</span><span>© {new Date().getFullYear()} NIHARIKA</span></div>
           <Sparkle className="contact-star" />
         </footer>
+
+        {/* Personality Reveal */}
         <div
           id="personality-reveal"
           className={`personality-reveal${personalityOpen ? ' is-open' : ''}`}

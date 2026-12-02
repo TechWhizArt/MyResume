@@ -101,3 +101,24 @@ a:focus-visible {
   color: var(--on-accent);
   background: var(--yellow);
 }
+
+/* Touch-first devices: avoid sticky hover states and expensive decorative motion. */
+@media (hover: none), (pointer: coarse) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+
+  *:not(.journey-row):not(.journey-chapter),
+  *:not(.journey-row):not(.journey-chapter)::before,
+  *:not(.journey-row):not(.journey-chapter)::after {
+    transition: none !important;
+  }
+
+  *:hover:not(.journey-row):not(.journey-chapter) {
+    transform: none !important;
+    filter: none !important;
+    box-shadow: none !important;
+  }
+}

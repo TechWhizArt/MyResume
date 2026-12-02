@@ -266,6 +266,10 @@ export default function ArcList({ items }: { items: ProjectShowcaseItem[] }) {
           <p className="arc-project-description">{project.description}</p>
           <ul className="arc-project-features">{project.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
           <ul className="arc-project-tags" aria-label="Technologies">{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
+          <a className="arc-project-repository" href={project.repositoryUrl} target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.62 1.22 3.26.93.1-.72.39-1.22.71-1.5-2.48-.28-5.08-1.24-5.08-5.52 0-1.22.44-2.21 1.16-2.99-.12-.28-.5-1.42.11-2.96 0 0 .95-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.1-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.68.11 2.96.72.78 1.16 1.77 1.16 2.99 0 4.3-2.61 5.23-5.1 5.51.4.35.76 1.02.76 2.06v3.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" /></svg>
+            <span>Open GitHub repository</span><span className="arc-project-repository-arrow" aria-hidden="true">↗</span>
+          </a>
         </div>
         <div className="arc-project-controls">
           <button type="button" aria-label="Previous project" disabled={activeIndex === 0} onClick={() => goTo(activeIndex - 1)}>←</button>

@@ -1,3 +1,18 @@
+/* ==========================================================================
+   ArcList — Selected Work showcase (project card + scroll arc)
+
+   Layouts
+   • above 1100px   card (image | copy) with the arc pinned on the right
+   • 761–1100px     card stacks (image over copy), arc stays on the right
+   • 760px & below  card on top, horizontal arc underneath
+                    (760px must match MOBILE_QUERY in ArcList.tsx)
+
+   The arc script positions every .arc-project-link through --arc-x, --arc-y,
+   --arc-angle, --arc-blur and --arc-opacity. The ring and dot below are
+   measured from its constants (RADIUS, ANCHOR_X, CENTER_Y, M_RADIUS, M_TOP);
+   if you change those, update the numbers noted next to the ring and dot.
+   ========================================================================== */
+
 .arc-projects {
   display: grid;
   /* big card on the left, arc pinned to the right edge */
@@ -13,54 +28,68 @@
   padding-left: clamp(20px, 5vw, 80px);
 }
 
+/* ---------- The arc ---------- */
 .arc-list-card {
   position: relative;
+  grid-column: 2;
+  grid-row: 1;
   width: 340px;
   height: 500px;
   justify-self: end;
-  grid-column: 2;
-  grid-row: 1;
   overflow: hidden;
   background: transparent;
   touch-action: none;
   overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Guide ring now matches the JS arc: RADIUS 560, ANCHOR_X 72, CENTER_Y 250 */
+/* Guide ring, concentric with the item arc in ArcList.tsx.
+   Arc centre = (ANCHOR_X - RADIUS, CENTER_Y) = (-350px, 250px).
+   The ring sits 28px inside the item start: radius 500 - 28 = 472, so
+   left = -350 - 472 = -822px, top = 250 - 472 = -222px, size = 2 x 472 = 944px.
+   The mask fades it out at the top and bottom of the 500px list
+   (the list starts 222px down the ring's box). */
 .arc-list-card::before {
   position: absolute;
   z-index: 0;
-  top: -310px;
-  left: 72px;
-  width: 1120px;
-  height: 1120px;
+  top: -222px;
+  left: -822px;
+  width: 944px;
+  height: 944px;
   box-sizing: border-box;
-  border: 1px solid color-mix(in srgb, var(--teal-dark) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--muted) 38%, transparent);
   border-radius: 50%;
   pointer-events: none;
   content: '';
+  -webkit-mask-image: linear-gradient(180deg, transparent 222px, #000 342px, #000 602px, transparent 722px);
+  mask-image: linear-gradient(180deg, transparent 222px, #000 342px, #000 602px, transparent 722px);
 }
 
+/* Active marker, sitting on the ring at the middle of the list:
+   x = -350 + 472 = 122px, minus half the dot = 116px; y = CENTER_Y = 50% of 500px */
 .arc-list-card::after {
   position: absolute;
   z-index: 0;
   top: 50%;
-  left: 66px;
+  left: 116px;
   width: 12px;
   height: 12px;
   border-radius: 50%;
   background: var(--orange);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--orange) 15%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--orange) 16%, transparent);
   transform: translateY(-50%);
   pointer-events: none;
   content: '';
+  animation: arc-dot-pulse 2.8s ease-out infinite;
 }
 
+/* Each item is placed by the script. Transitions are switched off inline
+   (transition: none) so the glide stays in sync with the animation frame. */
 .arc-project-link {
   position: absolute;
   z-index: 1;
-    filter: blur(var(--arc-blur, 0px));
-  will-change: transform, opacity, filter;
   top: var(--arc-y);
   left: 0;
   display: flex;
@@ -70,17 +99,21 @@
   gap: 12px;
   padding: 5px 8px;
   border: 0;
+  border-radius: 8px;
   background: transparent;
+  font-family: inherit;
   text-align: left;
   cursor: pointer;
   opacity: var(--arc-opacity);
+  filter: blur(var(--arc-blur, 0px));
   transform: translate(var(--arc-x), -50%) rotate(var(--arc-angle));
   transform-origin: 22% center;
-  transition: color .25s ease, background .25s ease, opacity .3s ease, transform .48s cubic-bezier(.22,.8,.25,1);
+  will-change: transform, opacity, filter;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.arc-project-link:hover,
-.arc-project-link.is-active { color: var(--ink); }
+/* the script sets [hidden] on items far off the arc; honour it */
+.arc-project-link[hidden] { display: none; }
 
 .arc-project-link.is-active {
   opacity: 1;
@@ -88,15 +121,41 @@
 }
 
 .arc-project-link:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-.arc-project-number { min-width: 22px; color: var(--teal-dark); font-family: var(--mono); font-size: 9px; }
-.arc-project-title { overflow: hidden; color: var(--muted); font-size: 20px; font-weight: 100; text-overflow: ellipsis; white-space: nowrap; }
+
+.arc-project-number {
+  min-width: 22px;
+  color: color-mix(in srgb, var(--muted) 75%, transparent);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  transition: color .25s ease;
+}
+
+.arc-project-title {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 20px;
+  font-weight: 200;
+  letter-spacing: -.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color .25s ease;
+}
+
+.arc-project-link:hover .arc-project-title,
 .arc-project-link.is-active .arc-project-title { color: var(--ink); }
+.arc-project-link.is-active .arc-project-title { font-weight: 300; }
+.arc-project-link:hover .arc-project-number,
+.arc-project-link.is-active .arc-project-number { color: var(--orange); }
 
 /* ---------- Showcase card ---------- */
 .arc-project-preview {
   --card-ink: #1c251d;               /* fixed dark text so it stays readable on yellow in both themes */
   --card-ink-soft: color-mix(in srgb, var(--card-ink) 72%, transparent);
   --card-line: color-mix(in srgb, var(--card-ink) 16%, transparent);
+  --card-chip: rgba(255, 253, 244, .5);
+  --card-chip-strong: rgba(255, 253, 244, .82);
+  --image-mat: 8px;
 
   position: relative;
   isolation: isolate;
@@ -111,11 +170,17 @@
   border: 1px solid color-mix(in srgb, var(--card-ink) 10%, transparent);
   border-radius: 32px 32px 76px 32px;
   color: var(--card-ink);
-  background: linear-gradient(145deg, color-mix(in srgb, var(--yellow) 92%, var(--surface)), var(--yellow) 72%);
-  box-shadow: 0 2px 5px rgba(28,37,29,.05), 0 20px 48px color-mix(in srgb, var(--ink) 16%, transparent);
-  animation: arc-project-enter .58s cubic-bezier(.22,.8,.25,1) both;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, .32), transparent 55%),
+    linear-gradient(145deg, color-mix(in srgb, var(--yellow) 92%, var(--surface)), var(--yellow) 72%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .5),
+    0 2px 5px rgba(28, 37, 29, .05),
+    0 34px 64px -22px rgba(8, 18, 16, .5);
+  animation: arc-project-enter .58s cubic-bezier(.22, .8, .25, 1) both;
 }
 
+/* teal tab on the top edge */
 .arc-project-preview::before {
   position: absolute;
   z-index: -1;
@@ -128,6 +193,20 @@
   content: '';
 }
 
+/* faint dot grid that fades out toward the top right */
+.arc-project-preview::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background-image: radial-gradient(color-mix(in srgb, var(--card-ink) 14%, transparent) 1px, transparent 1.4px);
+  background-size: 20px 20px;
+  -webkit-mask-image: linear-gradient(35deg, #000 0%, transparent 55%);
+  mask-image: linear-gradient(35deg, #000 0%, transparent 55%);
+  pointer-events: none;
+  content: '';
+}
+
 /* Matches the 720x500 artwork, so the preview is never cropped */
 .arc-project-image {
   overflow: hidden;
@@ -135,68 +214,256 @@
   border-radius: 20px 20px 48px 20px;
   background: var(--surface);
   aspect-ratio: 720 / 500;
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--card-ink) 12%, transparent);
-  transition: opacity .22s ease, transform .3s ease, filter .22s ease;
+  box-shadow:
+    0 0 0 var(--image-mat) rgba(255, 253, 244, .34),
+    0 26px 44px -16px rgba(28, 37, 29, .45);
+  transition: transform .45s cubic-bezier(.2, .75, .2, 1);
 }
-.arc-project-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2,.75,.2,1); }
-.arc-project-preview:hover .arc-project-image img { transform: scale(1.025); }
+.arc-project-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .8s cubic-bezier(.2, .75, .2, 1);
+}
 
-.arc-project-image.is-transitioning,
-.arc-project-copy.is-transitioning { opacity: 0; transform: translateY(7px); filter: blur(2px); }
-.arc-project-copy { min-width: 0; transition: opacity .24s ease, transform .3s ease, filter .24s ease; }
-.arc-project-category,
-.arc-project-count { margin: 0; color: var(--card-ink-soft); font-family: var(--mono); font-size: 11px; letter-spacing: .12em; }
-.arc-project-count { margin-top: 14px; }
+/* the copy remounts when the project changes, so this plays on every switch */
+.arc-project-copy {
+  min-width: 0;
+  animation: arc-copy-in .32s ease-out both;
+}
+
+.arc-project-category {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px 6px 11px;
+  margin: 0;
+  border: 1px solid var(--card-line);
+  border-radius: 99px;
+  color: var(--card-ink-soft);
+  background: var(--card-chip);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.arc-project-category::before {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--orange);
+  content: '';
+}
+
+.arc-project-count {
+  margin: 16px 0 0;
+  color: var(--card-ink-soft);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .12em;
+}
 .arc-project-count span { opacity: .55; }
-.arc-project-copy h3 { margin: 14px 0 0; font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif; font-size: clamp(36px, 4.4vw, 64px); line-height: .96; letter-spacing: -.055em; }
-.arc-project-subtitle { margin: 14px 0 0; font-size: clamp(16px, 1.5vw, 21px); font-weight: 600; line-height: 1.3; }
-.arc-project-description { margin: 10px 0 0; color: var(--card-ink-soft); font-size: clamp(13px, 1.1vw, 15px); line-height: 1.55; }
-.arc-project-features { display: grid; gap: 8px; padding: 0; margin: 20px 0 0; font-size: clamp(13px, 1.1vw, 15px); line-height: 1.4; list-style: none; }
-.arc-project-features li { position: relative; padding-left: 20px; }
-.arc-project-features li::before { position: absolute; top: .5em; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--teal-dark); content: ''; }
-.arc-project-tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 22px 0 0; list-style: none; }
-.arc-project-tags li { padding: 7px 13px; border: 1px solid var(--card-line); border-radius: 99px; color: var(--card-ink); background: color-mix(in srgb, var(--surface) 38%, transparent); font-size: 12px; font-weight: 500; transition: border-color .2s ease, background-color .2s ease; }
-.arc-project-tags li:hover { border-color: color-mix(in srgb, var(--teal-dark) 42%, transparent); background: color-mix(in srgb, var(--surface) 64%, transparent); }
+.arc-project-count::after {
+  display: inline-block;
+  width: 64px;
+  height: 1px;
+  margin-left: 12px;
+  background: var(--card-line);
+  vertical-align: middle;
+  content: '';
+}
 
-.arc-project-repository { display: inline-flex; min-height: 42px; align-items: center; gap: 9px; padding: 0 14px; margin-top: 22px; border: 1px solid color-mix(in srgb, var(--teal-dark) 42%, transparent); border-radius: 6px; color: var(--card-ink); background: color-mix(in srgb, var(--surface) 40%, transparent); font-size: 12px; font-weight: 600; text-decoration: none; transition: color .2s ease, background-color .2s ease, border-color .2s ease, transform .2s ease; }
+.arc-project-copy h3 {
+  margin: 14px 0 0;
+  font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif;
+  font-size: clamp(34px, 3.9vw, 64px);
+  line-height: .96;
+  letter-spacing: -.055em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.arc-project-subtitle {
+  margin: 14px 0 0;
+  font-size: clamp(16px, 1.5vw, 21px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.arc-project-description {
+  max-width: 54ch;
+  margin: 10px 0 0;
+  color: var(--card-ink-soft);
+  font-size: clamp(13px, 1.1vw, 15px);
+  line-height: 1.55;
+}
+
+.arc-project-features {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 22px 0 0;
+  font-size: clamp(13px, 1.1vw, 15px);
+  line-height: 1.4;
+  list-style: none;
+}
+.arc-project-features li { position: relative; padding-left: 28px; }
+.arc-project-features li::before {
+  position: absolute;
+  top: calc(.7em - 9px);
+  left: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--teal-dark);
+  content: '';
+}
+.arc-project-features li::after {
+  position: absolute;
+  top: calc(.7em - 6px);
+  left: 7.3px;
+  width: 4.5px;
+  height: 8px;
+  border: solid #fffdf4;
+  border-width: 0 1.7px 1.7px 0;
+  transform: rotate(45deg);
+  content: '';
+}
+
+.arc-project-tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 22px 0 0; list-style: none; }
+.arc-project-tags li {
+  padding: 7px 14px;
+  border: 1px solid var(--card-line);
+  border-radius: 99px;
+  color: var(--card-ink);
+  background: var(--card-chip);
+  font-size: 12px;
+  font-weight: 500;
+  transition: border-color .2s ease, background-color .2s ease, transform .2s ease;
+}
+.arc-project-tags li:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--teal-dark) 45%, transparent);
+  background: var(--card-chip-strong);
+}
+
+/* (not rendered by ArcList.tsx right now; kept in case the repository link comes back) */
+.arc-project-repository { display: inline-flex; min-height: 42px; align-items: center; gap: 9px; padding: 0 14px; margin-top: 22px; border: 1px solid color-mix(in srgb, var(--teal-dark) 42%, transparent); border-radius: 6px; color: var(--card-ink); background: var(--card-chip); font-size: 12px; font-weight: 600; text-decoration: none; transition: color .2s ease, background-color .2s ease, border-color .2s ease, transform .2s ease; }
 .arc-project-repository svg { width: 16px; height: 16px; fill: currentColor; }
 .arc-project-repository:hover { transform: translateY(-2px); border-color: var(--teal-dark); color: #fffdf4; background: var(--teal-dark); }
 .arc-project-repository:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
 .arc-project-repository-arrow { margin-left: 3px; color: var(--orange); transition: transform .2s ease; }
-.arc-project-repository:hover .arc-project-repository-arrow { transform: translate(2px,-2px); color: var(--yellow); }
+.arc-project-repository:hover .arc-project-repository-arrow { transform: translate(2px, -2px); color: var(--yellow); }
 
-.arc-project-controls { position: absolute; right: clamp(24px, 3vw, 44px); bottom: clamp(20px, 2.4vw, 32px); display: flex; gap: 10px; }
-.arc-project-controls button { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--card-line); border-radius: 50%; color: var(--card-ink); background: color-mix(in srgb, var(--surface) 32%, transparent); font-size: 17px; cursor: pointer; transition: background-color .22s ease, color .22s ease, border-color .22s ease, transform .22s ease; }
+.arc-project-controls {
+  position: absolute;
+  right: clamp(24px, 3vw, 44px);
+  bottom: clamp(20px, 2.4vw, 32px);
+  display: flex;
+  gap: 10px;
+}
+.arc-project-controls button {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid var(--card-line);
+  border-radius: 50%;
+  color: var(--card-ink);
+  background: var(--card-chip);
+  font-size: 17px;
+  cursor: pointer;
+  transition: background-color .22s ease, color .22s ease, border-color .22s ease, transform .22s ease;
+}
 .arc-project-controls button:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--teal-dark); color: #fffdf4; background: var(--teal-dark); }
 .arc-project-controls button:disabled { opacity: .35; cursor: not-allowed; }
 .arc-project-controls button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 
+/* hover effects only where there is a real hover (no sticky hover on touch) */
+@media (hover: hover) {
+  .arc-project-preview:hover .arc-project-image { transform: translateY(-3px); }
+  .arc-project-preview:hover .arc-project-image img { transform: scale(1.03); }
+}
+
 @keyframes arc-project-enter { from { opacity: .35; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes arc-copy-in { from { opacity: .35; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes arc-dot-pulse {
+  0% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--orange) 16%, transparent),
+                0 0 0 6px color-mix(in srgb, var(--orange) 40%, transparent);
+  }
+  75%, 100% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--orange) 16%, transparent),
+                0 0 0 22px color-mix(in srgb, var(--orange) 0%, transparent);
+  }
+}
+
+/* =====================================================
+   TABLET and below (1100px): the card is too narrow for
+   two columns, so the image goes above the copy.
+   Between 761px and 1100px the arc stays on the right.
+   ===================================================== */
+@media (max-width: 1100px) {
+  .arc-project-preview {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+    min-height: 0;
+  }
+}
+
+/* =====================================================
+   PHONE (760px and below): card on top, horizontal arc underneath.
+   Ring and dot numbers come from M_RADIUS 520 and M_TOP 40:
+   ring radius 520 - 36 = 484, so its top sits 36px below the active item.
+   ===================================================== */
 @media (max-width: 760px) {
   .portfolio > main > section.work-section.has-project-scroller { padding-right: 5%; padding-left: 5%; }
-  .arc-projects { grid-template-columns: 1fr; gap: 8px; }
 
-  /* card on top, arc underneath */
-  .arc-project-preview { grid-column: 1; grid-row: 1; min-height: 0; padding: 20px 20px 70px; border-radius: 24px 24px 56px 24px; }
+  .arc-projects { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 24px; }
+
+  .arc-project-preview {
+    --image-mat: 5px;
+    grid-column: 1;
+    grid-row: 1;
+    gap: 22px;
+    padding: 18px 18px 72px;
+    border-radius: 24px 24px 56px 24px;
+  }
+  .arc-project-preview::before { left: 22px; }
+
   .arc-project-image { max-width: none; border-radius: 14px 14px 36px 14px; }
-  .arc-project-copy h3 { font-size: clamp(30px, 9vw, 40px); }
-  .arc-project-tags li { padding: 6px 10px; font-size: 11px; }
+  .arc-project-copy h3 { font-size: clamp(32px, 10vw, 42px); }
+  .arc-project-subtitle { font-size: 17px; }
+  .arc-project-description { font-size: 14px; }
+  .arc-project-features { gap: 9px; margin-top: 18px; font-size: 14px; }
+  .arc-project-tags { gap: 7px; margin-top: 18px; }
+  .arc-project-tags li { padding: 6px 11px; font-size: 11.5px; }
+  .arc-project-controls { right: 18px; bottom: 16px; }
+  .arc-project-controls button { width: 40px; height: 40px; }
 
+  /* arc strip: soft fade at both ends */
   .arc-list-card {
     grid-column: 1;
     grid-row: 2;
     width: 100%;
-    height: 160px;
+    height: clamp(132px, 26vw, 160px);
     justify-self: stretch;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
   }
 
-  /* guide ring: a big circle whose centre sits below the section (R 520 - 36 = 484) */
   .arc-list-card::before {
     top: 76px;
     left: 50%;
     width: 968px;
     height: 968px;
     margin-left: -484px;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
   .arc-list-card::after {
     top: 76px;
@@ -219,13 +486,41 @@
   .arc-project-link.is-active {
     transform: translate(calc(var(--arc-x) - 50%), -50%) rotate(var(--arc-angle)) scale(1.08);
   }
-  .arc-project-number { min-width: 0; }
-  .arc-project-title { max-width: 110px; font-size: 14px; }
+  .arc-project-number { min-width: 0; font-size: 9px; }
+  .arc-project-title { max-width: 110px; font-size: 14px; font-weight: 300; }
+  .arc-project-link.is-active .arc-project-title { font-weight: 500; }
+
+  /* small hint under the arc (delete this rule if you don't want it) */
+  .arc-projects::after {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: center;
+    margin-top: -22px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    pointer-events: none;
+    content: '← swipe to browse →';
+    content: '← swipe to browse →' / '';
+  }
+}
+
+@media (max-width: 380px) {
+  .arc-project-preview { padding: 16px 14px 70px; }
+  .arc-project-copy h3 { font-size: 30px; }
+  .arc-project-title { font-size: 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .arc-project-preview,
+  .arc-project-copy,
+  .arc-list-card::after { animation: none; }
   .arc-project-image,
-  .arc-project-copy { transition: none; }
+  .arc-project-image img,
+  .arc-project-tags li,
+  .arc-project-controls button,
+  .arc-project-number,
+  .arc-project-title { transition: none; }
 }
-
-

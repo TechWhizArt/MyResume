@@ -425,6 +425,13 @@
 }
 
 @media (max-width: 760px) {
+  .journey-row {
+    transition: opacity .72s cubic-bezier(.22, 1, .36, 1), transform .82s cubic-bezier(.22, 1, .36, 1);
+  }
+  .journey-chapter {
+    transition: opacity .62s ease, transform .72s cubic-bezier(.22, 1, .36, 1);
+  }
+
   .journey-section.paper {
     --journey-rail-position: 17px;
     --journey-card-offset: 42px;
