@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './JourneySection.css'
 
 type Milestone = {
@@ -29,22 +29,22 @@ export default function JourneySection() {
   const [progress, setProgress] = useState(0)
 
   // Rail progress + traveller position
-  useEffect(() => {
+  useLayoutEffect(() => {
     const updateProgress = () => {
       frameRef.current = null
       const list = listRef.current
       if (!list) return
       const rect = list.getBoundingClientRect()
-      const scrollDistance = Math.max(rect.height - window.innerHeight * 0.35, 1)
-      const nextProgress = clamp((window.innerHeight * 0.72 - rect.top) / scrollDistance, 0, 1)
-      setProgress((current) => Math.abs(current - nextProgress) < 0.004 ? current : nextProgress)
+      const centerLine = window.innerHeight * 0.5
+      const nextProgress = clamp((centerLine - rect.top) / Math.max(rect.height, 1), 0, 1)
+      setProgress((current) => Math.abs(current - nextProgress) < 0.001 ? current : nextProgress)
     }
 
     const scheduleUpdate = () => {
       if (frameRef.current === null) frameRef.current = requestAnimationFrame(updateProgress)
     }
 
-    scheduleUpdate()
+    updateProgress()
     window.addEventListener('scroll', scheduleUpdate, { passive: true })
     window.addEventListener('resize', scheduleUpdate)
     return () => {
@@ -103,10 +103,14 @@ export default function JourneySection() {
 
       <div className="journey-list" ref={listRef}>
         <div className="journey-rail" aria-hidden="true">
-          <span className="journey-rail-fill" style={{ height: `${progress * 100}%` }} />
+          <span
+            className="journey-rail-fill"
+            style={{
+              height: `${progress * 100}%`,
+              backgroundColor: `color-mix(in srgb, var(--teal-dark) ${((1 - progress) * 100).toFixed(2)}%, var(--orange))`,
+            }}
+          />
         </div>
-        <span className="journey-traveller" aria-hidden="true" style={{ top: `${progress * 100}%` }} />
-
         <div className="journey-entries">
           {milestones.map((item, index) => (
             <div key={`${item.period}-${item.title}`} className="journey-group">

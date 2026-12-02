@@ -402,41 +402,128 @@ const collageHighlights = [
 
 function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    if (typeof window === 'undefined') return 'light'
+    if (typeof window === 'undefined') return 'dark'
     const saved = window.localStorage.getItem('portfolio-theme')
     if (saved === 'light' || saved === 'dark') return saved
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    return 'dark'
   })
-  const [palette, setPalette] = useState<'teal' | 'creative'>(() => {
-    if (typeof window === 'undefined') return 'teal'
-    return window.localStorage.getItem('portfolio-palette') === 'creative' ? 'creative' : 'teal'
-  })
+  const [activeNavIndex, setActiveNavIndex] = useState(0)
+  const pendingNavIndexRef = useRef<number | null>(null)
+  const navScrollTimerRef = useRef<number | null>(null)
   const [activeHobby, setActiveHobby] = useState<string | null>(null)
   const [personalityOpen, setPersonalityOpen] = useState(false)
+  const [personalityPreloaded, setPersonalityPreloaded] = useState(false)
+  const personalityOpenRef = useRef(personalityOpen)
+  personalityOpenRef.current = personalityOpen
   const designerGateRef = useRef<HTMLButtonElement>(null)
   const personalityCloseRef = useRef<HTMLButtonElement>(null)
+  const personalityReturnScrollRef = useRef(0)
   const showcaseId = activeHobby === 'palette' ? 'art' : activeHobby
   const selectedShowcase = showcaseId ? showcases[showcaseId] : undefined
-  const nextPalette = palette === 'teal' ? 'creative' : 'teal'
-  const paletteName = palette === 'teal' ? 'steel teal' : 'creative sunshine'
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     window.localStorage.setItem('portfolio-theme', theme)
+    const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (themeColor) themeColor.content = theme === 'dark' ? '#263b3c' : '#eee6d5'
   }, [theme])
   useEffect(() => {
-    document.documentElement.dataset.palette = palette
-    window.localStorage.setItem('portfolio-palette', palette)
-  }, [palette])
+    const sectionIds = ['about', 'skills', 'work', 'journey', 'contact']
+    let frame = 0
+
+    const updateActiveSection = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(() => {
+        frame = 0
+        if (personalityOpenRef.current || pendingNavIndexRef.current !== null) return
+        const marker = window.scrollY + Math.min(window.innerHeight * 0.32, 240)
+        let nextIndex = 0
+
+        sectionIds.forEach((id, index) => {
+          const section = document.getElementById(id)
+          if (section && section.getBoundingClientRect().top + window.scrollY <= marker) nextIndex = index
+        })
+
+        const atPageBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
+        if (atPageBottom) nextIndex = sectionIds.length - 1
+        setActiveNavIndex((current) => current === nextIndex ? current : nextIndex)
+      })
+    }
+
+    const finishNavScroll = () => {
+      if (pendingNavIndexRef.current === null) return
+      pendingNavIndexRef.current = null
+      if (navScrollTimerRef.current !== null) {
+        window.clearTimeout(navScrollTimerRef.current)
+        navScrollTimerRef.current = null
+      }
+      updateActiveSection()
+    }
+    const handleScroll = () => {
+      if (pendingNavIndexRef.current !== null) {
+        if (navScrollTimerRef.current !== null) window.clearTimeout(navScrollTimerRef.current)
+        navScrollTimerRef.current = window.setTimeout(finishNavScroll, 220)
+        return
+      }
+      updateActiveSection()
+    }
+    const interruptNavScroll = () => {
+      if (pendingNavIndexRef.current === null) return
+      finishNavScroll()
+    }
+
+    updateActiveSection()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    document.addEventListener('scrollend', finishNavScroll)
+    window.addEventListener('wheel', interruptNavScroll, { passive: true })
+    window.addEventListener('touchstart', interruptNavScroll, { passive: true })
+    window.addEventListener('pointerdown', interruptNavScroll, { passive: true })
+    window.addEventListener('resize', updateActiveSection)
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      document.removeEventListener('scrollend', finishNavScroll)
+      window.removeEventListener('wheel', interruptNavScroll)
+      window.removeEventListener('touchstart', interruptNavScroll)
+      window.removeEventListener('pointerdown', interruptNavScroll)
+      window.removeEventListener('resize', updateActiveSection)
+      if (frame) window.cancelAnimationFrame(frame)
+      if (navScrollTimerRef.current !== null) window.clearTimeout(navScrollTimerRef.current)
+    }
+  }, [])
   useEffect(() => {
     if (!personalityOpen) return
-    const previousBodyOverflow = document.body.style.overflow
+    const returnScrollY = window.scrollY
+    personalityReturnScrollRef.current = returnScrollY
+    const body = document.body
+    const previousBodyStyles = {
+      overflow: body.style.overflow,
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+    }
     const previousRootOverflow = document.documentElement.style.overflow
-    document.body.style.overflow = 'hidden'
+    body.style.position = 'fixed'
+    body.style.top = `-${returnScrollY}px`
+    body.style.left = '0'
+    body.style.right = '0'
+    body.style.width = '100%'
+    body.style.overflow = 'hidden'
     document.documentElement.style.overflow = 'hidden'
-    window.requestAnimationFrame(() => personalityCloseRef.current?.focus())
+    window.requestAnimationFrame(() => personalityCloseRef.current?.focus({ preventScroll: true }))
     return () => {
-      document.body.style.overflow = previousBodyOverflow
+      body.style.overflow = previousBodyStyles.overflow
+      body.style.position = previousBodyStyles.position
+      body.style.top = previousBodyStyles.top
+      body.style.left = previousBodyStyles.left
+      body.style.right = previousBodyStyles.right
+      body.style.width = previousBodyStyles.width
       document.documentElement.style.overflow = previousRootOverflow
+      const root = document.documentElement
+      const previousScrollBehavior = root.style.scrollBehavior
+      root.style.scrollBehavior = 'auto'
+      window.scrollTo(0, personalityReturnScrollRef.current)
+      root.style.scrollBehavior = previousScrollBehavior
     }
   }, [personalityOpen])
   function openShowcase(id: string) {
@@ -444,16 +531,17 @@ function App() {
   }
 
   return (
-    <div className="portfolio" data-theme={theme} data-palette={palette}>
+    <div className="portfolio" data-theme={theme}>
       <header className="topbar">
         <a className="wordmark" href="#home" aria-label="Niharika, home">Ni</a>
         <span className="topbar-note">Niharika</span>
         <GooeyNav
           items={navigationItems}
           initialActiveIndex={0}
+          activeIndex={activeNavIndex}
           theme={theme}
-          color={palette === 'creative' ? (theme === 'dark' ? '#e5bb25' : '#428f98') : (theme === 'dark' ? '#d39271' : '#864e3e')}
-          activeTextColor={palette === 'creative' ? '#192522' : (theme === 'dark' ? '#292d28' : '#f8efdd')}
+          color={theme === 'dark' ? '#d39271' : '#864e3e'}
+          activeTextColor={theme === 'dark' ? '#292d28' : '#f8efdd'}
           size="sm"
           frame
           particleCount={15}
@@ -463,17 +551,16 @@ function App() {
           gooeyness={0.5}
           wobble={0.5}
           hoverEffect={false}
-          onChange={(index, item) => console.log(index, item.label)}
+          onChange={(index) => {
+            pendingNavIndexRef.current = index
+            if (navScrollTimerRef.current !== null) window.clearTimeout(navScrollTimerRef.current)
+            navScrollTimerRef.current = window.setTimeout(() => {
+              pendingNavIndexRef.current = null
+              navScrollTimerRef.current = null
+            }, 3000)
+            setActiveNavIndex(index)
+          }}
         />
-        <button
-          className="palette-toggle"
-          type="button"
-          aria-label={`Switch to ${nextPalette === 'creative' ? 'creative sunshine' : 'steel teal'} palette`}
-          title={`Color palette: ${paletteName}. Switch to ${nextPalette === 'creative' ? 'creative sunshine' : 'steel teal'}`}
-          onClick={() => setPalette(nextPalette)}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.4 1.4 0 0 1 1-2.4H17a4 4 0 0 0 4-4c0-4.5-4-8.2-9-8.2Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="10" cy="6.8" r="1"/><circle cx="14" cy="6.8" r="1"/><circle cx="17" cy="10" r="1"/></svg>
-        </button>
         <button
           className="theme-toggle"
           type="button"
@@ -506,7 +593,7 @@ function App() {
             </div>
           </div>
           <span className="intro-sun" aria-hidden="true" />
-          <IdCard theme={theme} palette={palette} />
+          <IdCard theme={theme} />
         </section>
 
         <PeriodicTable />
@@ -592,6 +679,7 @@ function App() {
               waveAmplitude={6}
               glow
               resetAfter={1200}
+              onHoldStart={() => setPersonalityPreloaded(true)}
               onHold={() => {
                 setActiveHobby(null)
                 setPersonalityOpen(true)
@@ -612,6 +700,7 @@ function App() {
           aria-hidden={!personalityOpen}
           inert={!personalityOpen}
         >
+          {personalityPreloaded && (
           <section id="personality" className="personality-section" aria-label="Personality collage">
             <button
               ref={personalityCloseRef}
@@ -621,7 +710,7 @@ function App() {
               onClick={() => {
                 setActiveHobby(null)
                 setPersonalityOpen(false)
-                window.requestAnimationFrame(() => designerGateRef.current?.focus())
+                window.requestAnimationFrame(() => designerGateRef.current?.focus({ preventScroll: true }))
               }}
             >×</button>
           <div className="personality-collage">
@@ -665,6 +754,7 @@ function App() {
             document.body,
           ) : null}
           </section>
+          )}
         </div>
 
       </main>

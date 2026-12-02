@@ -110,34 +110,9 @@
 .journey-rail-fill {
   display: block;
   width: 100%;
-  background: linear-gradient(to bottom, var(--teal), var(--orange));
-  transition: height .08s linear;
+  background-color: var(--teal-dark);
+  transition: height .12s linear, background-color .18s linear;
 }
-
-.journey-traveller {
-  position: absolute;
-  z-index: 3;
-  left: var(--journey-rail-position);
-  width: 18px;
-  height: 18px;
-  margin: -9px 0 0 -9px;
-  border: 3px solid var(--paper);
-  border-radius: 50%;
-  background: var(--orange);
-  box-shadow: 0 0 0 1px var(--orange), 0 0 18px color-mix(in srgb, var(--orange) 70%, transparent);
-  transition: top .08s linear;
-  pointer-events: none;
-}
-.journey-traveller::after {
-  position: absolute;
-  inset: -9px;
-  border: 1px solid var(--orange);
-  border-radius: 50%;
-  content: '';
-  animation: journey-pulse 1.8s ease-out infinite;
-}
-
-@keyframes journey-pulse { from { opacity: .7; transform: scale(.5); } to { opacity: 0; transform: scale(1.5); } }
 
 /* ---------- Chapters ---------- */
 .journey-entries {
@@ -490,7 +465,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .journey-badge, .journey-ticker-track, .journey-cursor, .journey-traveller::after { animation: none; }
+  .journey-badge, .journey-ticker-track, .journey-cursor { animation: none; }
   .journey-row, .journey-chapter { opacity: 1; transform: none; transition: none; }
   .journey-row::before { transform: scaleX(1); transition: none; }
   .journey-card { transition: none; }

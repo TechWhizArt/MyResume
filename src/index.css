@@ -38,36 +38,7 @@
   --teal-dark: #2d4b49;
   --yellow: #d9c18d;
   --orange: #d39271;
-  --chocolate: #864e3e;
   --pixel-grid: transparent;
-}
-:root[data-palette='creative'] {
-  --paper: #f2efcb;
-  --ink: #1f2925;
-  --surface: #fff9df;
-  --surface-alt: #e8e2b7;
-  --muted: #4d615e;
-  --line: rgba(31, 51, 47, .2);
-  --on-accent: #f7f1d5;
-  --teal: #4e9ba3;
-  --teal-dark: #317a80;
-  --yellow: #f2d121;
-  --orange: #d8a632;
-  --chocolate: #31302a;
-}
-:root[data-theme='dark'][data-palette='creative'] {
-  --paper: #202d2d;
-  --ink: #f7f2d8;
-  --surface: #2d3d3a;
-  --surface-alt: #384843;
-  --muted: #d1dec9;
-  --line: rgba(247, 242, 216, .22);
-  --on-accent: #f7f2d8;
-  --teal: #66adb2;
-  --teal-dark: #347e83;
-  --yellow: #f2d121;
-  --orange: #e0b43e;
-  --chocolate: #31302a;
 }
 * {
   box-sizing: border-box;
@@ -110,13 +81,13 @@ a:focus-visible {
     animation: none !important;
   }
 
-  *:not(.journey-row):not(.journey-chapter),
-  *:not(.journey-row):not(.journey-chapter)::before,
-  *:not(.journey-row):not(.journey-chapter)::after {
+  *:not(.journey-row):not(.journey-chapter):not(.journey-rail-fill):not(.personality-reveal),
+  *:not(.journey-row):not(.journey-chapter):not(.journey-rail-fill):not(.personality-reveal)::before,
+  *:not(.journey-row):not(.journey-chapter):not(.journey-rail-fill):not(.personality-reveal)::after {
     transition: none !important;
   }
 
-  *:hover:not(.journey-row):not(.journey-chapter) {
+  *:hover:not(.journey-row):not(.journey-chapter):not(.personality-reveal) {
     transform: none !important;
     filter: none !important;
     box-shadow: none !important;

@@ -9,7 +9,7 @@ body { font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif; }
 
 /* Header: keep the monogram separate from the navigation frame. */
 .topbar {
-  width: 100%; height: 78px; gap: 14px; padding: 0 clamp(18px, 5vw, 76px);
+  width: 100%; height: 80px; gap: 14px; padding: 0 clamp(18px, 5vw, 76px);
   background: transparent; border: 0; box-shadow: none; backdrop-filter: none;
 }
 .wordmark {
@@ -33,15 +33,6 @@ body { font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif; }
   background: var(--surface); box-shadow: 0 5px 18px rgba(42,48,38,.09);
 }
 .theme-toggle:hover { color: var(--on-accent); background: var(--teal-dark); }
-.palette-toggle {
-  display: grid; flex: 0 0 40px; width: 40px; height: 40px; place-items: center;
-  margin-left: 2px; border: 1px solid var(--line); border-radius: 50%;
-  color: var(--ink); background: var(--surface); box-shadow: 0 5px 18px rgba(42,48,38,.09);
-  cursor: pointer; transition: color .2s ease, background-color .2s ease, transform .2s ease;
-}
-.palette-toggle:hover { color: var(--on-accent); background: var(--teal-dark); transform: rotate(-10deg); }
-.palette-toggle svg { width: 18px; height: 18px; fill: var(--yellow); stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.palette-toggle:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
 
 /* Opening: generous paper space keeps the animated heading legible. */
 .intro-panel.first-page {
@@ -157,7 +148,7 @@ body { font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif; }
   background: var(--teal-dark);
 }
 .journey-rail { background: var(--line); }
-.journey-rail-fill { background: var(--teal-dark); }
+.journey-rail-fill { background-color: var(--teal-dark); }
 .journey-card.is-education, .journey-card.is-experience { --journey-accent: var(--teal); }
 .journey-card.is-education { --journey-accent: var(--yellow); }
 .journey-card-label, .journey-card .journey-date { color: var(--muted); }
@@ -407,10 +398,13 @@ body { font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif; }
 .portfolio .journey-card-next { border-color: var(--line); background-color: var(--surface); background-image: none; }
 .portfolio .journey-card-next .journey-place { color: var(--muted); }
 
-/* A gentle printed-dot paper and subtle grain sit behind the page content. */
-.portfolio > main > section, .portfolio > main > footer {
-  background-image: radial-gradient(color-mix(in srgb,var(--ink) 10%,transparent) .7px,transparent .95px);
-  background-size: 17px 17px;
+/* Keep the subtle printed-dot texture continuous across the page. */
+.portfolio,
+.portfolio > main > section,
+.portfolio > main > footer {
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 10%, transparent) .70px, transparent 1px) !important;
+  background-size: 20px 20px !important;
+  background-repeat: repeat !important;
 }
 
 /* Keep secondary copy and form hints readable in both day and night modes. */
@@ -453,7 +447,6 @@ body { font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif; }
   .portfolio .certification-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .portfolio .cert-card { min-height: 235px; }
   .theme-toggle { flex-basis: 36px; width: 36px; height: 36px; }
-  .palette-toggle { flex-basis: 36px; width: 36px; height: 36px; }
   .intro-panel.first-page { padding: 100px 7% 52px; }
 }
 
@@ -592,7 +585,7 @@ body::after {
 @media (max-width: 760px) {
   .portfolio .topbar {
     display: grid;
-    grid-template-columns: 34px minmax(0, 1fr) 30px 30px;
+    grid-template-columns: 34px minmax(0, 1fr) 30px;
     grid-template-rows: 34px;
     width: calc(100% - 12px);
     height: 46px;
@@ -602,8 +595,7 @@ body::after {
   }
   .portfolio .topbar-note { display: none; }
   .portfolio .topbar .wordmark { grid-column: 1; grid-row: 1; justify-self: start; width: 32px; height: 32px; flex-basis: 32px; font-size: 13px; }
-  .portfolio .topbar .palette-toggle { grid-column: 3; grid-row: 1; width: 28px; height: 28px; flex-basis: 28px; margin: 0; }
-  .portfolio .topbar .theme-toggle { grid-column: 4; grid-row: 1; width: 28px; height: 28px; flex-basis: 28px; margin: 0; }
+  .portfolio .topbar .theme-toggle { grid-column: 3; grid-row: 1; width: 28px; height: 28px; flex-basis: 28px; margin: 0; }
   .portfolio .topbar .gooey-nav {
     grid-column: 2;
     grid-row: 1;
@@ -614,7 +606,7 @@ body::after {
     justify-content: stretch;
     margin: 0;
   }
-  .portfolio .topbar .gooey-nav--framed { width: 100%; padding: 2px; border-radius: 10px; }
+  .portfolio .topbar .gooey-nav--framed { width: 100%; padding: 2px; border-radius: 999px; }
   .portfolio .topbar .gooey-nav__stage { width: 100%; }
   .portfolio .topbar .gooey-nav__list {
     width: 100%;
@@ -664,11 +656,11 @@ body::after {
 }
 
 @media (max-width: 380px) {
-  .portfolio .topbar { grid-template-columns: 32px minmax(0, 1fr) 28px 28px; column-gap: 2px; border-radius: 14px; }
-  .portfolio .topbar .gooey-nav--framed { border-radius: 10px; }
-  .portfolio .topbar .gooey-nav__link { padding-inline: 2px; font-size: 8px !important; letter-spacing: -.04em; }
-  .portfolio > main > .intro-panel.first-page { padding-inline: 12px; }
-  .portfolio > main > .intro-panel.first-page > .id-lanyard { height: 360px !important; }
+  .portfolio .topbar { grid-template-columns: 30px minmax(0, 1fr) 30px; column-gap: 2px;  }
+  .portfolio .topbar .gooey-nav--framed { border-radius: 999px; }
+  .portfolio .topbar .gooey-nav__link { padding-inline: 2px; font-size: 10px !important; letter-spacing: -.002em; }
+  .portfolio > main > .intro-panel.first-page { padding-inline: 10px; }
+  .portfolio > main > .intro-panel.first-page > .id-lanyard { height: 350px !important; }
 }
 
 @media (max-width: 820px) {

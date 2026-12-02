@@ -27,6 +27,7 @@ type HoldButtonProps = {
   glow?: boolean
   resetAfter?: number
   disabled?: boolean
+  onHoldStart?: () => void
   onHold?: () => void
   onTap?: () => void
   className?: string
@@ -60,6 +61,7 @@ export default function HoldButton({
   glow = true,
   resetAfter = 1200,
   disabled = false,
+  onHoldStart,
   onHold,
   onTap,
   className = '',
@@ -132,6 +134,7 @@ export default function HoldButton({
     gesture.current.start = performance.now()
     gesture.current.rect = button.getBoundingClientRect()
     go('holding', kind)
+    onHoldStart?.()
     drive(1, holdTime, LINEAR)
     timers.current.complete = window.setTimeout(complete, holdTime + 100)
     return true
@@ -188,14 +191,14 @@ export default function HoldButton({
       if (inputRef.current === 'key') release({ drifted: true })
       return
     }
-    if (event.key === ' ' || event.key === 'Enter') {
+    if (event.key === 'Enter') {
       event.preventDefault()
       if (!event.repeat) begin('key')
     }
   }
 
   const handleKeyUp = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key === ' ' || event.key === 'Enter') {
+    if (event.key === 'Enter') {
       event.preventDefault()
       if (inputRef.current === 'key') release()
     }
