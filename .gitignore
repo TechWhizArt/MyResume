@@ -5,6 +5,7 @@
 /dist/
 /dist-ssr/
 /coverage/
+/archive/bundle/
 
 # Local environment and secrets
 .env

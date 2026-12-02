@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
 
-import './Certifications.css'
+import './certifications.css'
 
 type Accolade = {
   type: string                       // small pill at the top of the card

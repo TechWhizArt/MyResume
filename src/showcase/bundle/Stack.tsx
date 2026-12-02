@@ -10,7 +10,6 @@ import type {
 import { animate, motion, motionValue, useReducedMotion } from 'motion/react';
 import type { MotionValue, ValueAnimationTransition } from 'motion/react';
 
-import './Stack.css';
 
 type Layout = 'fan' | 'cascade' | 'deck' | 'pile';
 type Vector = [number, number];

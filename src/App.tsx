@@ -560,11 +560,11 @@ function App() {
               <div className="form-window-bar"><span className="window-dots" aria-hidden="true"><i /><i /><i /></span><span>NEW MESSAGE</span><span className="form-window-index">01 / SAY HELLO</span></div>
               <div className="form-fields">
                 <label htmlFor="contact-name">YOUR NAME</label>
-                <input id="contact-name" name="name" type="text" placeholder="What should I call you?" autoComplete="name" required />
+                <input id="contact-name" name="name" type="text" placeholder=" What should I call you?" autoComplete="name" required />
                 <label htmlFor="contact-source">HOW DID YOU HEAR ABOUT ME?</label>
-                <input id="contact-source" name="source" type="text" placeholder="A friend, LinkedIn, a project…" />
+                <input id="contact-source" name="source" type="text" placeholder=" A friend, LinkedIn, a project…" />
                 <label htmlFor="contact-message">YOUR MESSAGE</label>
-                <textarea id="contact-message" name="message" placeholder="Tell me a little about what you have in mind…" rows={4} required />
+                <textarea id="contact-message" name="message" placeholder=" Tell me a little about what you have in mind…" rows={4} required />
                 <button className="contact-send" type="submit">SEND MESSAGE <span aria-hidden="true">↗</span></button>
                 <p className="form-note">Your email app will open with your message ready to send.</p>
               </div>
