@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { CSSProperties } from 'react'
 import './PeriodicTable.css'
 
 type Category = 'Language' | 'Framework' | 'Database' | 'Tool & Cloud' | 'Foundation'
@@ -12,7 +13,8 @@ type Skill = {
 }
 
 // EDIT SKILLS HERE: add, update, reorder, or remove technologies in this list.
-// The table numbers and category counts are generated from this list.
+// Tiles are placed automatically inside their category's region of the table (see CATEGORY_CELLS).
+// If a category has more skills than cells, the extras flow into extra rows underneath.
 const SKILL_ELEMENTS: Skill[] = [
   { symbol: 'Ja', name: 'Java', category: 'Language', detail: 'Core Java, OOP, DSA, collections, exception handling, multithreading, and JDBC.' },
   { symbol: 'Js', name: 'JavaScript', category: 'Language', detail: 'JavaScript (ES6+) for interactive web interfaces and application behavior.' },
@@ -68,10 +70,50 @@ const filterLabels: Record<Filter, string> = {
 
 const categoryKey = (category: Category) => category.toLowerCase().replaceAll(' & ', '-and-').replaceAll(' ', '-')
 
+/* ---------- Periodic-table layout (18 columns) ----------
+   Top-left block  = Languages   (like the s-block)
+   Top-right block = Foundations (like the p-block)
+   Middle gap      = the detail panel
+   Bottom row      = Frameworks, Databases, then Tools & Cloud            */
+type Cell = { col: number; row: number }
+const range = (from: number, to: number, row: number): Cell[] =>
+  Array.from({ length: to - from + 1 }, (_, index) => ({ col: from + index, row }))
+
+const CATEGORY_CELLS: Record<Category, Cell[]> = {
+  Language: [{ col: 1, row: 1 }, ...range(1, 2, 2), ...range(1, 2, 3)],
+  Foundation: [{ col: 18, row: 1 }, ...range(13, 18, 2), ...range(13, 18, 3)],
+  Framework: range(1, 5, 4),
+  Database: range(6, 8, 4),
+  'Tool & Cloud': range(9, 18, 4),
+}
+
+type Entry = Cell & { skill: Skill; number: number }
+
+const TABLE: Entry[] = (() => {
+  const used: Partial<Record<Category, number>> = {}
+  let overflow = 0
+  const placed = SKILL_ELEMENTS.map((skill) => {
+    const index = used[skill.category] ?? 0
+    used[skill.category] = index + 1
+    let cell: Cell | undefined = CATEGORY_CELLS[skill.category][index]
+    if (!cell) {
+      cell = { col: 1 + (overflow % 18), row: 5 + Math.floor(overflow / 18) }
+      overflow += 1
+    }
+    return { skill, col: cell.col, row: cell.row }
+  })
+  // Atomic numbers follow reading order, like a real periodic table
+  const ordered = [...placed].sort((a, b) => a.row - b.row || a.col - b.col)
+  return ordered.map((entry, index) => ({ ...entry, number: index + 1 }))
+})()
+
+const ENTRY_BY_NAME = new Map(TABLE.map((entry) => [entry.skill.name, entry]))
+const pad = (value: number) => String(value).padStart(2, '0')
+
 export default function PeriodicTable() {
   const [filter, setFilter] = useState<Filter>('All')
-  const [selected, setSelected] = useState<Skill | null>(null)
-  const visibleSkills = filter === 'All' ? SKILL_ELEMENTS : SKILL_ELEMENTS.filter((skill) => skill.category === filter)
+  const [selected, setSelected] = useState<Skill>(TABLE[0].skill)
+  const selectedEntry = ENTRY_BY_NAME.get(selected.name)
 
   return (
     <section className="periodic-section" id="skills" aria-labelledby="periodic-title">
@@ -80,7 +122,7 @@ export default function PeriodicTable() {
         <h2 id="periodic-title">The periodic table of <em>my stack.</em></h2>
       </header>
 
-      <div className="periodic-filters" role="group" aria-label="Filter technologies by category">
+      <div className="periodic-filters" role="group" aria-label="Highlight technologies by category">
         {filters.map((item) => {
           const count = item === 'All' ? SKILL_ELEMENTS.length : SKILL_ELEMENTS.filter((skill) => skill.category === item).length
           return (
@@ -88,10 +130,14 @@ export default function PeriodicTable() {
               className={`periodic-filter${filter === item ? ' is-active' : ''}`}
               key={item}
               type="button"
+              data-category={item === 'All' ? undefined : categoryKey(item)}
               aria-pressed={filter === item}
               onClick={() => {
                 setFilter(item)
-                if (item !== 'All' && selected?.category !== item) setSelected(null)
+                if (item !== 'All' && selected.category !== item) {
+                  const first = TABLE.find((entry) => entry.skill.category === item)
+                  if (first) setSelected(first.skill)
+                }
               }}
             >
               {filterLabels[item]} <span>{count}</span>
@@ -101,47 +147,53 @@ export default function PeriodicTable() {
       </div>
 
       <div className="periodic-layout">
-        <div className="periodic-grid-wrap">
-          <div className={`periodic-grid${filter === 'All' ? '' : ' is-filtered'}`} aria-label="Technologies">
-            {visibleSkills.map((skill) => {
-              const number = String(SKILL_ELEMENTS.indexOf(skill) + 1).padStart(2, '0')
-              const isSelected = selected?.name === skill.name
-              return (
-                <button
-                  className={`periodic-element${isSelected ? ' is-selected' : ''}`}
-                  key={skill.name}
-                  data-category={categoryKey(skill.category)}
-                  type="button"
-                  aria-controls="periodic-detail"
-                  onMouseEnter={() => setSelected(skill)}
-                  onFocus={() => setSelected(skill)}
-                >
-                  <span className="periodic-number">{number}</span>
-                  <strong className="periodic-symbol">{skill.symbol}</strong>
-                  <span className="periodic-name">{skill.name}</span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
+        <div className={`periodic-grid${filter === 'All' ? '' : ' is-filtered'}`} aria-label="Technologies">
+          {TABLE.map(({ skill, col, row, number }) => {
+            const dimmed = filter !== 'All' && skill.category !== filter
+            const isSelected = selected.name === skill.name
+            return (
+              <button
+                className={`periodic-element${isSelected ? ' is-selected' : ''}${dimmed ? ' is-dim' : ''}`}
+                key={skill.name}
+                data-category={categoryKey(skill.category)}
+                style={{ '--col': col, '--row': row } as CSSProperties}
+                type="button"
+                title={skill.name}
+                aria-label={`${skill.name}, ${filterLabels[skill.category]}`}
+                aria-controls="periodic-detail"
+                aria-disabled={dimmed || undefined}
+                tabIndex={dimmed ? -1 : 0}
+                onMouseEnter={() => { if (!dimmed) setSelected(skill) }}
+                onFocus={() => { if (!dimmed) setSelected(skill) }}
+              >
+                <span className="periodic-number">{pad(number)}</span>
+                <strong className="periodic-symbol">{skill.symbol}</strong>
+                <span className="periodic-name">{skill.name}</span>
+              </button>
+            )
+          })}
 
-        <aside key={selected?.name ?? 'empty'} className={`periodic-detail${selected ? ' has-selection' : ''}`} data-category={selected ? categoryKey(selected.category) : undefined} id="periodic-detail" aria-live="polite">
-          {selected ? (
-            <>
-              <div className="periodic-detail-top"><span>{String(SKILL_ELEMENTS.indexOf(selected) + 1).padStart(2, '0')} · {selected.symbol} · {filterLabels[selected.category]}</span></div>
-              <div className="periodic-detail-symbol" aria-hidden="true">{selected.symbol}</div>
+          <aside
+            key={selected.name}
+            className="periodic-detail"
+            data-category={categoryKey(selected.category)}
+            id="periodic-detail"
+            aria-live="polite"
+          >
+            <div className="periodic-detail-symbol" aria-hidden="true">{selected.symbol}</div>
+            <div className="periodic-detail-body">
+              <div className="periodic-detail-top">
+                <span>
+                  {pad(selectedEntry?.number ?? 0)} · {selected.symbol} · {filterLabels[selected.category]}
+                  {selectedEntry && <> · PERIOD {selectedEntry.row} · GROUP {selectedEntry.col}</>}
+                </span>
+              </div>
               <strong className="periodic-detail-title">{selected.name}</strong>
               <p className="periodic-detail-label">USED IN</p>
               <ul className="periodic-detail-uses"><li>{selected.detail}</li></ul>
-            </>
-          ) : (
-            <div className="periodic-detail-empty">
-              <span aria-hidden="true">↙</span>
-              <strong>Technology in practice</strong>
-              <p>Select a technology to view its applications.</p>
             </div>
-          )}
-        </aside>
+          </aside>
+        </div>
       </div>
     </section>
   )

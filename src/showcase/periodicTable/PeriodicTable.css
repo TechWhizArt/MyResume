@@ -1,4 +1,4 @@
-/* Skills: a readable periodic table with square, numbered technology tiles. */
+/* Skills: a periodic-table silhouette with category-tinted element tiles. */
 .periodic-section {
   position: relative;
   padding: clamp(50px, 5vw, 76px) clamp(32px, 6vw, 138px);
@@ -12,7 +12,7 @@
 .periodic-filters,
 .periodic-layout {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1320px;
   margin-right: auto;
   margin-left: auto;
 }
@@ -51,6 +51,14 @@
   white-space: nowrap;
 }
 
+/* ---------- Category colours (shared by chips, tiles and the detail panel) ---------- */
+:is(.periodic-filter, .periodic-element, .periodic-detail) { --element-accent: var(--teal); }
+:is(.periodic-filter, .periodic-element, .periodic-detail)[data-category='framework'] { --element-accent: var(--orange); }
+:is(.periodic-filter, .periodic-element, .periodic-detail)[data-category='database'] { --element-accent: var(--yellow); }
+:is(.periodic-filter, .periodic-element, .periodic-detail)[data-category='tool-and-cloud'] { --element-accent: #5f8f86; }
+:is(.periodic-filter, .periodic-element, .periodic-detail)[data-category='foundation'] { --element-accent: var(--teal-dark); }
+
+/* ---------- Filter chips (also the legend) ---------- */
 .periodic-filters {
   display: flex;
   flex-wrap: wrap;
@@ -75,6 +83,15 @@
   transition: transform .18s ease, color .18s ease, background-color .18s ease, border-color .18s ease;
 }
 
+.periodic-filter[data-category]::before {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--element-accent);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--paper) 85%, transparent);
+  content: '';
+}
+
 .periodic-filter span {
   color: var(--muted);
   font-family: var(--mono);
@@ -91,202 +108,244 @@
 .periodic-filter:hover span,
 .periodic-filter.is-active span { color: var(--on-accent); }
 
-.periodic-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(250px, 290px);
-  align-items: start;
-  gap: clamp(16px, 1.7vw, 28px);
-}
-
-.periodic-grid-wrap { min-width: 0; }
-
-.periodic-grid {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  align-content: start;
-  gap: clamp(8px, .75vw, 12px);
-}
-
-.periodic-element {
-  --element-accent: var(--teal);
-  position: relative;
-  display: flex;
-  box-sizing: border-box;
-  min-width: 0;
-  aspect-ratio: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(3px, .35vw, 6px);
-  padding: 18px 5px 8px;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-  border-radius: 0;
-  color: var(--ink);
-  background: var(--surface);
-  box-shadow: none;
-  cursor: pointer;
-  text-align: center;
-  transition: color .18s ease, background-color .18s ease, border-color .18s ease, transform .18s ease;
-}
-
-.periodic-element[data-category='framework'] { --element-accent: var(--orange); }
-.periodic-element[data-category='database'] { --element-accent: var(--yellow); }
-.periodic-element[data-category='tool-and-cloud'] { --element-accent: var(--teal); }
-.periodic-element[data-category='foundation'] { --element-accent: var(--teal-dark); }
-
-.periodic-element:hover {
-  z-index: 1;
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--element-accent) 48%, transparent);
-  color: var(--element-accent);
-  background: color-mix(in srgb, var(--element-accent) 10%, var(--surface));
-}
-
-.periodic-number {
-  position: absolute;
-  top: clamp(8px, .7vw, 13px);
-  left: clamp(8px, .7vw, 13px);
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: clamp(9px, .8vw, 14px);
-  line-height: 1;
-}
-
-.periodic-symbol {
-  color: inherit;
-  font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif;
-  font-size: clamp(24px, 2vw, 38px);
-  font-weight: 700;
-  line-height: .96;
-  letter-spacing: -.065em;
-}
-
-.periodic-name {
-  max-width: 100%;
-  color: var(--muted);
-  font-size: clamp(11px, .82vw, 14px);
-  line-height: 1.2;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-
-.periodic-element:hover .periodic-number,
-.periodic-element:hover .periodic-name { color: var(--element-accent); }
-
 .periodic-element:focus-visible,
 .periodic-filter:focus-visible {
   outline: 2px solid var(--orange);
   outline-offset: 4px;
 }
 
-.periodic-detail {
-  position: sticky;
-  top: 96px;
-  display: flex;
-  min-width: 0;
-  min-height: 430px;
-  flex-direction: column;
-  padding: clamp(20px, 1.7vw, 30px);
-  border: 1px solid var(--line);
-  border-radius: clamp(16px, 1.4vw, 24px);
-  color: var(--ink);
-  background: var(--surface);
-  box-shadow: 0 14px 40px color-mix(in srgb, var(--ink) 9%, transparent);
+/* ---------- The table ---------- */
+.periodic-layout { display: block; }
+
+.portfolio .periodic-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(18, minmax(0, 1fr));
+  align-content: start;
+  gap: clamp(5px, .6vw, 9px);
 }
+
+.portfolio .periodic-grid .periodic-element {
+  position: relative;
+  grid-column: var(--col);
+  grid-row: var(--row);
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 54px;
+  aspect-ratio: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 14px 3px 6px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--element-accent) 28%, var(--line));
+  border-top: 3px solid var(--element-accent);
+  border-radius: 9px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--element-accent) 12%, var(--surface));
+  box-shadow: none;
+  cursor: pointer;
+  text-align: center;
+  animation: periodic-pop .55s cubic-bezier(.2, .9, .3, 1.25) backwards;
+  animation-delay: calc((var(--col) + var(--row) * 2) * 32ms);
+  transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s ease, background-color .2s ease, opacity .3s ease, filter .3s ease;
+}
+
+.portfolio .periodic-grid .periodic-element:hover,
+.portfolio .periodic-grid .periodic-element:focus-visible {
+  z-index: 2;
+  transform: translateY(-4px) scale(1.08);
+  background: color-mix(in srgb, var(--element-accent) 30%, var(--surface));
+  box-shadow: 0 12px 24px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.portfolio .periodic-grid .periodic-element.is-selected {
+  z-index: 3;
+  transform: translateY(-4px) scale(1.1);
+  background: color-mix(in srgb, var(--element-accent) 34%, var(--surface));
+  box-shadow: 0 0 0 2px var(--ink), 0 14px 26px color-mix(in srgb, var(--ink) 20%, transparent);
+}
+
+/* filtered-out tiles stay in place so the table keeps its shape */
+.portfolio .periodic-grid .periodic-element.is-dim {
+  opacity: .2;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+
+.periodic-number {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: clamp(7px, .62vw, 10px);
+  line-height: 1;
+}
+
+.periodic-symbol {
+  color: inherit;
+  font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif;
+  font-size: clamp(15px, 1.75vw, 27px);
+  font-weight: 700;
+  line-height: .96;
+  letter-spacing: -.06em;
+}
+
+/* names live in the detail panel on desktop; tiles show them on smaller screens */
+.periodic-name {
+  display: none;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Detail panel: sits in the gap of the table ---------- */
+.portfolio .periodic-detail {
+  --detail-on: var(--on-accent);
+  grid-column: 3 / 13;
+  grid-row: 1 / 4;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(22px, 3vw, 48px);
+  min-width: 0;
+  padding: clamp(16px, 1.6vw, 26px) clamp(24px, 2.6vw, 44px);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--element-accent) 40%, var(--line));
+  border-radius: 20px;
+  color: var(--ink);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--element-accent) 15%, var(--surface)), var(--surface) 62%);
+  box-shadow: 0 14px 40px color-mix(in srgb, var(--ink) 9%, transparent);
+  animation: periodic-detail-in .28s ease-out both;
+}
+.periodic-detail[data-category='database'] { --detail-on: #1c251d; }
+
+.periodic-detail-symbol {
+  position: relative;
+  display: grid;
+  width: clamp(84px, 9vw, 124px);
+  aspect-ratio: 1;
+  place-items: center;
+  margin: 0;
+  border-radius: 50%;
+  color: var(--detail-on);
+  background: var(--element-accent);
+  font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif;
+  font-size: clamp(30px, 3.6vw, 52px);
+  font-weight: 700;
+  line-height: .9;
+  letter-spacing: -.07em;
+}
+
+/* atom-style orbit ring with a travelling electron */
+.periodic-detail-symbol::before,
+.periodic-detail-symbol::after {
+  position: absolute;
+  inset: -13px;
+  border-radius: 50%;
+  pointer-events: none;
+  content: '';
+  animation: periodic-orbit 12s linear infinite;
+}
+.periodic-detail-symbol::before { border: 1px dashed color-mix(in srgb, var(--element-accent) 65%, transparent); }
+.periodic-detail-symbol::after { background: radial-gradient(circle at 50% 0, var(--ink) 0 3.5px, transparent 4.5px); }
+
+.periodic-detail-body { min-width: 0; }
 
 .periodic-detail-top {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: clamp(10px, .8vw, 13px);
-  letter-spacing: .13em;
+  font-size: clamp(9px, .75vw, 12px);
+  letter-spacing: .12em;
   line-height: 1.5;
   text-transform: uppercase;
 }
 
-.periodic-detail-symbol {
-  display: grid;
-  width: min(100%, 132px);
-  aspect-ratio: 1;
-  place-items: center;
-  align-self: center;
-  margin: clamp(20px, 2vw, 30px) auto clamp(18px, 1.8vw, 26px);
-  color: var(--on-accent);
-  background: var(--teal-dark);
-  font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif;
-  font-size: clamp(50px, 5.4vw, 78px);
-  font-weight: 700;
-  line-height: .9;
-  letter-spacing: -.08em;
-}
-
 .periodic-detail-title {
+  display: block;
+  margin-top: 6px;
   color: var(--ink);
   font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif;
-  font-size: clamp(26px, 1.9vw, 36px);
+  font-size: clamp(24px, 2.5vw, 42px);
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1.02;
   letter-spacing: -.06em;
   text-wrap: balance;
 }
 
 .periodic-detail-label {
-  margin: clamp(24px, 2.5vw, 38px) 0 10px;
+  margin: clamp(10px, 1.2vw, 18px) 0 6px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 10px;
   letter-spacing: .15em;
 }
 
 .periodic-detail-uses {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   padding: 0;
   margin: 0;
   color: var(--ink);
-  font-size: clamp(14px, 1vw, 17px);
-  line-height: 1.55;
+  font-size: clamp(13px, 1vw, 16px);
+  line-height: 1.5;
   list-style: none;
 }
-
 .periodic-detail-uses li { position: relative; padding-left: 18px; }
 .periodic-detail-uses li::before { position: absolute; left: 0; content: '–'; }
 
-.periodic-detail-empty {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
+@keyframes periodic-pop {
+  from { opacity: 0; transform: translateY(14px) scale(.6); }
+  to { opacity: 1; transform: none; }
 }
-
-.periodic-detail-empty > span { margin-bottom: 12px; color: var(--teal-dark); font-size: 28px; }
-.periodic-detail-empty strong {
-  color: var(--ink);
-  font-family: 'DM Sans', 'Avenir Next', Avenir, sans-serif;
-  font-size: clamp(26px, 2vw, 36px);
-  font-weight: 700;
-  letter-spacing: -.05em;
-}
-.periodic-detail-empty p { max-width: 26ch; margin: 10px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
-.periodic-detail.has-selection { animation: periodic-detail-in .2s ease-out both; }
-
 @keyframes periodic-detail-in {
-  from { opacity: .7; transform: translateY(5px); }
+  from { opacity: .6; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes periodic-orbit { to { transform: rotate(360deg); } }
 
-@media (max-width: 1000px) {
-  .periodic-layout { grid-template-columns: minmax(0, 1fr); }
-  .periodic-detail { position: relative; top: auto; min-height: 320px; }
-  .periodic-detail-symbol { width: clamp(106px, 17vw, 132px); }
+/* ---------- Below 1080px the table becomes a normal flowing grid ---------- */
+@media (max-width: 1079px) {
+  .portfolio .periodic-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; }
+
+  .portfolio .periodic-grid .periodic-element {
+    grid-column: auto;
+    grid-row: auto;
+    min-height: 0;
+    padding: 18px 4px 8px;
+  }
+  .periodic-number { font-size: 9px; }
+  .periodic-symbol { font-size: clamp(22px, 4vw, 32px); }
+  .periodic-name { display: block; }
+
+  .portfolio .periodic-detail {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    order: -1;
+    position: sticky;
+    top: 78px;
+    z-index: 6;
+    align-self: start;
+    gap: 22px;
+    padding: 16px 22px;
+    border-radius: 16px;
+  }
+  .periodic-detail-symbol { width: 84px; font-size: 32px; }
+  .periodic-detail-symbol::before,
+  .periodic-detail-symbol::after { inset: -9px; }
+  .periodic-detail-title { font-size: clamp(22px, 4vw, 30px); }
 }
 
 @media (max-width: 860px) {
   .periodic-section { padding-right: 6%; padding-left: 6%; }
-  .periodic-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .portfolio .periodic-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .periodic-heading h2 { font-size: clamp(46px, 8vw, 76px); }
-  .periodic-detail { min-height: 300px; }
 }
 
 @media (max-width: 560px) {
@@ -295,19 +354,24 @@
   .periodic-heading h2 { font-size: clamp(40px, 10vw, 58px); }
   .periodic-filters { gap: 7px; margin-bottom: 22px; }
   .periodic-filter { min-height: 34px; gap: 7px; padding: 0 10px; font-size: 11px; }
-  .periodic-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .periodic-element { padding: 18px 5px 9px; }
-  .periodic-symbol { font-size: clamp(28px, 8vw, 36px); }
-  .periodic-name { font-size: 11px; }
-  .periodic-detail { min-height: 310px; padding: 20px; }
-  .periodic-detail-symbol { width: 112px; margin: 20px auto; font-size: 64px; }
+  .portfolio .periodic-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .periodic-symbol { font-size: clamp(24px, 8vw, 32px); }
+
+  .portfolio .periodic-detail { top: 70px; gap: 16px; padding: 12px 16px; }
+  .periodic-detail-symbol { width: 62px; font-size: 24px; }
+  .periodic-detail-label { display: none; }
+  .periodic-detail-title { font-size: 22px; }
+  .periodic-detail-uses { font-size: 12px; }
 }
 
 @media (max-width: 360px) {
-  .periodic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portfolio .periodic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .periodic-filter, .periodic-element, .periodic-detail { transition: none; }
-  .periodic-detail.has-selection { animation: none; }
+  .periodic-filter,
+  .portfolio .periodic-grid .periodic-element { transition: none; animation: none; }
+  .portfolio .periodic-detail { animation: none; }
+  .periodic-detail-symbol::before,
+  .periodic-detail-symbol::after { animation: none; }
 }
