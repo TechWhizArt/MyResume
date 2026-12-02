@@ -13,7 +13,7 @@ type Skill = {
 }
 
 // EDIT SKILLS HERE: add, update, reorder, or remove technologies in this list.
-// Tiles are placed automatically inside their category's region of the table (see CATEGORY_CELLS).
+// Tiles are placed automatically inside their category's region of the table (see the layouts below).
 // If a category has more skills than cells, the extras flow into extra rows underneath.
 const SKILL_ELEMENTS: Skill[] = [
   { symbol: 'Ja', name: 'Java', category: 'Language', detail: 'Core Java, OOP, DSA, collections, exception handling, multithreading, and JDBC.' },
@@ -59,6 +59,7 @@ const SKILL_ELEMENTS: Skill[] = [
 ]
 
 const filters: Filter[] = ['All', 'Language', 'Framework', 'Database', 'Tool & Cloud', 'Foundation']
+const categories: Category[] = ['Language', 'Framework', 'Database', 'Tool & Cloud', 'Foundation']
 const filterLabels: Record<Filter, string> = {
   All: 'All',
   Language: 'Languages',
@@ -70,42 +71,80 @@ const filterLabels: Record<Filter, string> = {
 
 const categoryKey = (category: Category) => category.toLowerCase().replaceAll(' & ', '-and-').replaceAll(' ', '-')
 
-/* ---------- Periodic-table layout (18 columns) ----------
-   Top-left block  = Languages   (like the s-block)
-   Top-right block = Foundations (like the p-block)
-   Middle gap      = the detail panel
-   Bottom row      = Frameworks, Databases, then Tools & Cloud            */
+/* ---------- Periodic-table layouts ----------
+   Desktop (18 columns):
+     top-left block  = Languages, top-right block = Foundations,
+     middle gap      = the detail panel, bottom row = Frameworks, Databases, Tools & Cloud.
+   Compact, used on tablets (12 columns):
+     same silhouette, Tools & Cloud sit in a detached row underneath (like the lanthanides).
+     Row 1 is reserved for the detail panel, so the table starts at row 2.
+   Phones ignore both and show grouped sections.                                          */
 type Cell = { col: number; row: number }
+type Layout = { columns: number; overflowRow: number; cells: Record<Category, Cell[]> }
+
 const range = (from: number, to: number, row: number): Cell[] =>
   Array.from({ length: to - from + 1 }, (_, index) => ({ col: from + index, row }))
 
-const CATEGORY_CELLS: Record<Category, Cell[]> = {
-  Language: [{ col: 1, row: 1 }, ...range(1, 2, 2), ...range(1, 2, 3)],
-  Foundation: [{ col: 18, row: 1 }, ...range(13, 18, 2), ...range(13, 18, 3)],
-  Framework: range(1, 5, 4),
-  Database: range(6, 8, 4),
-  'Tool & Cloud': range(9, 18, 4),
+const DESKTOP: Layout = {
+  columns: 18,
+  overflowRow: 5,
+  cells: {
+    Language: [{ col: 1, row: 1 }, ...range(1, 2, 2), ...range(1, 2, 3)],
+    Foundation: [{ col: 18, row: 1 }, ...range(13, 18, 2), ...range(13, 18, 3)],
+    Framework: range(1, 5, 4),
+    Database: range(6, 8, 4),
+    'Tool & Cloud': range(9, 18, 4),
+  },
 }
 
-type Entry = Cell & { skill: Skill; number: number }
+const COMPACT: Layout = {
+  columns: 12,
+  overflowRow: 6,
+  cells: {
+    Language: [{ col: 1, row: 1 }, ...range(1, 2, 2), ...range(1, 2, 3)],
+    Foundation: [{ col: 12, row: 1 }, ...range(9, 12, 2), ...range(9, 12, 3), ...range(9, 12, 4)],
+    Framework: range(1, 5, 4),
+    Database: range(6, 8, 4),
+    'Tool & Cloud': range(2, 11, 5),
+  },
+}
 
-const TABLE: Entry[] = (() => {
+// Gives every skill a cell in the layout; extras flow into rows below
+const assign = (layout: Layout): Cell[] => {
   const used: Partial<Record<Category, number>> = {}
   let overflow = 0
-  const placed = SKILL_ELEMENTS.map((skill) => {
+  return SKILL_ELEMENTS.map((skill) => {
     const index = used[skill.category] ?? 0
     used[skill.category] = index + 1
-    let cell: Cell | undefined = CATEGORY_CELLS[skill.category][index]
-    if (!cell) {
-      cell = { col: 1 + (overflow % 18), row: 5 + Math.floor(overflow / 18) }
-      overflow += 1
-    }
-    return { skill, col: cell.col, row: cell.row }
+    const cell = layout.cells[skill.category][index]
+    if (cell) return cell
+    const extra = { col: 1 + (overflow % layout.columns), row: layout.overflowRow + Math.floor(overflow / layout.columns) }
+    overflow += 1
+    return extra
   })
+}
+
+type Entry = Cell & { skill: Skill; number: number; tcol: number; trow: number }
+
+const TABLE: Entry[] = (() => {
+  const desktop = assign(DESKTOP)
+  const compact = assign(COMPACT)
+  const placed = SKILL_ELEMENTS.map((skill, index) => ({
+    skill,
+    col: desktop[index].col,
+    row: desktop[index].row,
+    tcol: compact[index].col,
+    trow: compact[index].row,
+  }))
   // Atomic numbers follow reading order, like a real periodic table
   const ordered = [...placed].sort((a, b) => a.row - b.row || a.col - b.col)
   return ordered.map((entry, index) => ({ ...entry, number: index + 1 }))
 })()
+
+const GROUPS = categories.map((category) => ({
+  category,
+  entries: TABLE.filter((entry) => entry.skill.category === category),
+}))
 
 const ENTRY_BY_NAME = new Map(TABLE.map((entry) => [entry.skill.name, entry]))
 const pad = (value: number) => String(value).padStart(2, '0')
@@ -148,28 +187,41 @@ export default function PeriodicTable() {
 
       <div className="periodic-layout">
         <div className={`periodic-grid${filter === 'All' ? '' : ' is-filtered'}`} aria-label="Technologies">
-          {TABLE.map(({ skill, col, row, number }) => {
-            const dimmed = filter !== 'All' && skill.category !== filter
-            const isSelected = selected.name === skill.name
+          {GROUPS.map(({ category, entries }) => {
+            const groupDim = filter !== 'All' && category !== filter
             return (
-              <button
-                className={`periodic-element${isSelected ? ' is-selected' : ''}${dimmed ? ' is-dim' : ''}`}
-                key={skill.name}
-                data-category={categoryKey(skill.category)}
-                style={{ '--col': col, '--row': row } as CSSProperties}
-                type="button"
-                title={skill.name}
-                aria-label={`${skill.name}, ${filterLabels[skill.category]}`}
-                aria-controls="periodic-detail"
-                aria-disabled={dimmed || undefined}
-                tabIndex={dimmed ? -1 : 0}
-                onMouseEnter={() => { if (!dimmed) setSelected(skill) }}
-                onFocus={() => { if (!dimmed) setSelected(skill) }}
+              <div
+                className={`periodic-group${groupDim ? ' is-dim-group' : ''}`}
+                key={category}
+                data-category={categoryKey(category)}
               >
-                <span className="periodic-number">{pad(number)}</span>
-                <strong className="periodic-symbol">{skill.symbol}</strong>
-                <span className="periodic-name">{skill.name}</span>
-              </button>
+                <p className="periodic-group-title">{filterLabels[category]} <span>{pad(entries.length)}</span></p>
+                {entries.map(({ skill, col, row, tcol, trow, number }) => {
+                  const dimmed = filter !== 'All' && skill.category !== filter
+                  const isSelected = selected.name === skill.name
+                  return (
+                    <button
+                      className={`periodic-element${isSelected ? ' is-selected' : ''}${dimmed ? ' is-dim' : ''}`}
+                      key={skill.name}
+                      data-category={categoryKey(skill.category)}
+                      style={{ '--col': col, '--row': row, '--tcol': tcol, '--trow': trow } as CSSProperties}
+                      type="button"
+                      title={skill.name}
+                      aria-label={`${skill.name}, ${filterLabels[skill.category]}`}
+                      aria-controls="periodic-detail"
+                      aria-disabled={dimmed || undefined}
+                      tabIndex={dimmed ? -1 : 0}
+                      onMouseEnter={() => { if (!dimmed) setSelected(skill) }}
+                      onFocus={() => { if (!dimmed) setSelected(skill) }}
+                      onClick={() => { if (!dimmed) setSelected(skill) }}
+                    >
+                      <span className="periodic-number">{pad(number)}</span>
+                      <strong className="periodic-symbol">{skill.symbol}</strong>
+                      <span className="periodic-name">{skill.name}</span>
+                    </button>
+                  )
+                })}
+              </div>
             )
           })}
 
@@ -185,7 +237,7 @@ export default function PeriodicTable() {
               <div className="periodic-detail-top">
                 <span>
                   {pad(selectedEntry?.number ?? 0)} · {selected.symbol} · {filterLabels[selected.category]}
-                  {selectedEntry && <> · PERIOD {selectedEntry.row} · GROUP {selectedEntry.col}</>}
+                  {selectedEntry && <span className="periodic-detail-coords"> · PERIOD {selectedEntry.row} · GROUP {selectedEntry.col}</span>}
                 </span>
               </div>
               <strong className="periodic-detail-title">{selected.name}</strong>
