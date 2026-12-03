@@ -137,10 +137,9 @@ export default function JourneySection() {
           <div className={`journey-row journey-row-next ${milestones.length % 2 === 0 ? 'is-right' : 'is-left'}`} data-reveal>
             <span className="journey-dot is-next" aria-hidden="true" />
             <a className="journey-card journey-card-next" href="#contact">
-              <div className="journey-card-label">{String(milestones.length + 1).padStart(2, '0')} · THE NEXT CHAPTER</div>
+              <div className="journey-card-label">{String(milestones.length + 1).padStart(2, '0')} · NEXT</div>
               <h3>Your team?<span className="journey-cursor" aria-hidden="true" /></h3>
               <p className="journey-place">There’s room for the next good thing.</p>
-              <span className="journey-next-arrow" aria-hidden="true">→</span>
             </a>
           </div>
         </div>

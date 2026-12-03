@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties, PointerEvent } from 'react'
+import type { CSSProperties } from 'react'
 
 import './certifications.css'
 
@@ -27,38 +27,42 @@ const ACCOLADES: Accolade[] = [
     iconKind: 'mono',
     accent: 'var(--orange)',
     ticker: 'AWS Cloud Practitioner',
-    link: { href: 'https://drive.google.com/', label: 'View certificate', platform: 'Google Drive' }, // TODO: your certificate link
+    link: { href: 'https://drive.google.com/', label: 'View certificate', platform: '' }, // TODO: your certificate link
   },
   {
-    type: 'COURSE CERTIFICATE',
-    title: ['Programming', 'in Java'],
-    note: 'NPTEL · June–November 2023',
+    type: 'Internship Recognition',
+    title: ['Star Performer', ''],
+    note: 'Oasis Infobyte · Oct-Nov 2026',
     icon: 'J',
     iconKind: 'serif',
     accent: 'var(--teal)',
     ticker: 'NPTEL · Programming in Java',
-    link: { href: 'https://www.linkedin.com/', label: 'View on LinkedIn', platform: 'LinkedIn' }, // TODO: your certificate link
+    link: { href: 'https://lnkd.in/p/gv8e83ah', label: 'View on LinkedIn', platform: '' }, // TODO: your certificate link
   },
   {
-    type: 'COMPETITION',
+    type: 'HACKATHON',
     title: ['CaseQuest 2024', 'Semifinalist'],
     note: 'Organized by Grant Thornton Bharat',
     icon: '★',
     iconKind: 'glyph',
     accent: 'var(--yellow)',
     ticker: 'CaseQuest 2024 Semifinalist',
-    link: { href: 'https://www.linkedin.com/', label: 'View on LinkedIn', platform: 'LinkedIn' }, // TODO: your certificate or post link
+    link: {
+      href: 'https://www.linkedin.com/search/results/content/?keywords=CaseQuest%202024%20Grant%20Thornton%20Bharat',
+      label: 'View Certificate',
+      platform: '',
+    },
   },
   {
     type: 'PRACTICE, ON REPEAT',
-    title: ['LeetCode', 'problems solved'],
+    title: ['lOO+ LeetCode', 'problems solved'],
     note: 'Data Structures & Algorithms · Java',
     icon: '100+',
     iconKind: 'mono',
     count: { to: 100, suffix: '+' },
     accent: '#5f8f86',
     ticker: '100+ LeetCode problems',
-    link: { href: 'https://leetcode.com/', label: 'Open LeetCode profile', platform: 'LeetCode' }, // TODO: https://leetcode.com/u/<your-username>/
+    link: { href: 'https://leetcode.com/u/ihatebugs27', label: 'Open LeetCode profile', platform: '' }, // TODO: https://leetcode.com/u/<your-username>/
   },
 ]
 
@@ -90,25 +94,6 @@ function useCountUp(target: number, run: boolean, duration = 1500) {
   return value
 }
 
-// Pointer tilt + spotlight (mouse only; touch screens skip it)
-const tilt = (event: PointerEvent<HTMLElement>) => {
-  if (event.pointerType !== 'mouse') return
-  const card = event.currentTarget
-  const box = card.getBoundingClientRect()
-  const x = event.clientX - box.left
-  const y = event.clientY - box.top
-  card.style.setProperty('--mx', `${x}px`)
-  card.style.setProperty('--my', `${y}px`)
-  card.style.setProperty('--rx', `${(0.5 - y / box.height) * 8}deg`)
-  card.style.setProperty('--ry', `${(x / box.width - 0.5) * 10}deg`)
-}
-
-const untilt = (event: PointerEvent<HTMLElement>) => {
-  const card = event.currentTarget
-  card.style.setProperty('--rx', '0deg')
-  card.style.setProperty('--ry', '0deg')
-}
-
 function AccoladeCard({ item, index, visible }: { item: Accolade; index: number; visible: boolean }) {
   const counted = useCountUp(item.count?.to ?? 0, visible && Boolean(item.count))
   const icon = item.count ? `${counted}${item.count.suffix}` : item.icon
@@ -117,8 +102,6 @@ function AccoladeCard({ item, index, visible }: { item: Accolade; index: number;
     <article
       className="cert-card"
       style={{ '--accent': item.accent, '--i': index } as CSSProperties}
-      onPointerMove={tilt}
-      onPointerLeave={untilt}
     >
       <span className="cert-card-aurora" aria-hidden="true" />
       <span className="cert-card-glow" aria-hidden="true" />

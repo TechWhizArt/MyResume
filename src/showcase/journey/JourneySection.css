@@ -3,7 +3,7 @@
   --journey-rail-position: 50%;
   --journey-card-gap: clamp(30px, 4vw, 56px);
   position: relative;
-  padding: clamp(72px, 7vw, 96px) 8.5% clamp(64px, 8vw, 108px);
+  padding: clamp(72px, 7vw, 96px) 8.5% clamp(64px, 8vw, 18px);
   overflow: hidden;
   color: var(--ink);
   background-color: var(--paper);
@@ -356,19 +356,20 @@
 /* ---------- Next chapter ---------- */
 .journey-card-next {
   --journey-accent: var(--yellow);
-  border: 1px dashed var(--ink);
-  border-bottom: 3px dashed var(--orange);
-  background-color: color-mix(in srgb, var(--surface) 86%, var(--yellow) 14%);
-  background-image: none;
+  border: 1.4px dashed #636e80!important;
+  border-bottom: 10px dashed var(--orange);
+  background-color: var(--surface) !important;
+  background-image: none ;
   box-shadow: none;
 }
 .journey-card-next::before { display: none; }
-.journey-card-next:hover { border-color: var(--teal-dark); box-shadow: 0 12px 28px color-mix(in srgb, var(--ink) 12%, transparent); }
+
 .journey-card-next h3 { color: var(--teal-dark); }
+
 .journey-card-next .journey-place { color: var(--muted); }
 
 .journey-cursor {
-  display: inline-block;
+  display: block;
   width: .08em;
   height: .8em;
   margin-left: .12em;
@@ -378,21 +379,6 @@
 }
 @keyframes journey-blink { 50% { opacity: 0; } }
 
-.journey-next-arrow {
-  position: absolute;
-  right: 22px;
-  bottom: 16px;
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border: 1px solid var(--ink);
-  border-radius: 50%;
-  color: var(--ink);
-  font-size: 18px;
-  transition: transform .3s ease, background-color .25s ease, color .25s ease;
-}
-.journey-card-next:hover .journey-next-arrow { transform: translateX(6px); color: var(--paper); background: var(--ink); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {

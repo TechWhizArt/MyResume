@@ -1,18 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { ProjectShowcaseItem } from '../../data/work'
 
 import './ArcList.css'
-
-export type ProjectShowcaseItem = {
-  title: string
-  category: string
-  subtitle: string
-  description: string
-  features: string[]
-  image: string
-  imageAlt: string
-  tags: string[]
-  repositoryUrl: string
-}
 
 const formatIndex = (index: number) => String(index + 1).padStart(2, '0')
 
@@ -43,6 +32,7 @@ const EASE = 0.15           // glide smoothness (lower = softer)
 export default function ArcList({ items }: { items: ProjectShowcaseItem[] }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const [horizontal, setHorizontal] = useState(false)
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const arcRef = useRef<HTMLElement>(null)
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
   const position = useRef(0)      // where the arc currently is (fractional)
@@ -186,6 +176,34 @@ export default function ArcList({ items }: { items: ProjectShowcaseItem[] }) {
   const project = items[activeIndex]
   if (!project) return null
 
+  useLayoutEffect(() => {
+    const heading = titleRef.current
+    const container = heading?.parentElement
+    if (!heading || !container) return
+
+    const fitHeading = () => {
+      heading.style.fontSize = ''
+      const style = window.getComputedStyle(heading)
+      const baseSize = Number.parseFloat(style.fontSize)
+      const canvas = document.createElement('canvas')
+      const context = canvas.getContext('2d')
+      if (!context || !baseSize) return
+      context.font = style.font
+      const letterSpacing = Number.parseFloat(style.letterSpacing) || 0
+      const textWidth = context.measureText(heading.textContent ?? '').width + letterSpacing * (heading.textContent?.length ?? 0)
+      const availableWidth = container.clientWidth
+      if (textWidth > availableWidth) {
+        heading.style.fontSize = `${Math.max(24, baseSize * (availableWidth / textWidth))}px`
+      }
+    }
+
+    fitHeading()
+    const observer = new ResizeObserver(fitHeading)
+    observer.observe(container)
+    document.fonts?.ready.then(fitHeading)
+    return () => observer.disconnect()
+  }, [project.title])
+
   const pointOf = (touch: { clientX: number; clientY: number }) =>
     horizontalRef.current ? touch.clientX : touch.clientY
 
@@ -261,15 +279,19 @@ export default function ArcList({ items }: { items: ProjectShowcaseItem[] }) {
         <div className="arc-project-copy" key={project.title}>
           <p className="arc-project-category">{project.category}</p>
           <p className="arc-project-count">PROJECT {formatIndex(activeIndex)} <span>/ {formatIndex(items.length - 1)}</span></p>
-          <h3>{project.title}</h3>
+          <h3 ref={titleRef}>{project.title}</h3>
           <p className="arc-project-subtitle">{project.subtitle}</p>
           <p className="arc-project-description">{project.description}</p>
           <ul className="arc-project-features">{project.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
           <ul className="arc-project-tags" aria-label="Technologies">{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
-          <a className="arc-project-repository" href={project.repositoryUrl} target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.62 1.22 3.26.93.1-.72.39-1.22.71-1.5-2.48-.28-5.08-1.24-5.08-5.52 0-1.22.44-2.21 1.16-2.99-.12-.28-.5-1.42.11-2.96 0 0 .95-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.1-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.68.11 2.96.72.78 1.16 1.77 1.16 2.99 0 4.3-2.61 5.23-5.1 5.51.4.35.76 1.02.76 2.06v3.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" /></svg>
-            <span>Open GitHub repository</span><span className="arc-project-repository-arrow" aria-hidden="true">↗</span>
-          </a>
+          <div className="arc-project-links" aria-label={`${project.title} links`}>
+            {project.repositoryUrl && <a className="arc-project-repository" href={project.repositoryUrl} target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.62 1.22 3.26.93.1-.72.39-1.22.71-1.5-2.48-.28-5.08-1.24-5.08-5.52 0-1.22.44-2.21 1.16-2.99-.12-.28-.5-1.42.11-2.96 0 0 .95-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.1-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.68.11 2.96.72.78 1.16 1.77 1.16 2.99 0 4.3-2.61 5.23-5.1 5.51.4.35.76 1.02.76 2.06v3.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" /></svg>
+              <span>Repository</span><span className="arc-project-repository-arrow" aria-hidden="true">↗</span>
+            </a>}
+            {project.demoUrl && <a className="arc-project-repository" href={project.demoUrl} target="_blank" rel="noopener noreferrer"><span>Video demo</span><span className="arc-project-repository-arrow" aria-hidden="true">↗</span></a>}
+            {project.liveUrl && <a className="arc-project-repository" href={project.liveUrl} target="_blank" rel="noopener noreferrer"><span>Live website</span><span className="arc-project-repository-arrow" aria-hidden="true">↗</span></a>}
+          </div>
         </div>
         <div className="arc-project-controls">
           <button type="button" aria-label="Previous project" disabled={activeIndex === 0} onClick={() => goTo(activeIndex - 1)}>←</button>

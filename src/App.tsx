@@ -11,7 +11,8 @@ import videoPage from './showcase/video-editing.md?raw'
 import IdCard from './showcase/id/IdCard'
 import PeriodicTable from './showcase/periodicTable/PeriodicTable'
 import JourneySection from './showcase/journey/JourneySection'
-import ArcList, { type ProjectShowcaseItem } from './showcase/arcList/ArcList'
+import ArcList from './showcase/arcList/ArcList'
+import { selectedWorkProjects } from './data/work'
 import GooeyNav from './showcase/gooeyNav/GooeyNav'
 import TechText from './showcase/techText/TechText'
 import HoldButton from './showcase/holdButton/HoldButton'
@@ -83,63 +84,9 @@ function Sparkle({ className = '' }: { className?: string }) {
   )
 }
 
-
 function personalityAsset(path: string) {
   return `${import.meta.env.BASE_URL}${path.replace(/^public\//, '')}`
 }
-
-function githubProjectSearch(projectTitle: string) {
-  const query = encodeURIComponent(`user:TechWhizArt ${projectTitle}`)
-  return `https://github.com/search?q=${query}&type=repositories`
-}
-
-const selectedWorkProjects: ProjectShowcaseItem[] = [
-  {
-    title: 'ShopSphere',
-    category: 'MICROSERVICES · E-COMMERCE',
-    subtitle: 'A full-stack shopping platform.',
-    description: 'Secure user and order management for a modern storefront.',
-    features: ['Secure user and order management', 'Microservices architecture', 'Full-stack shopping experience'],
-    image: personalityAsset('public/project-previews/shopsphere.svg'),
-    imageAlt: 'ShopSphere storefront interface preview',
-    tags: ['Spring Boot', 'Microservices', 'React', 'MySQL'],
-    repositoryUrl: githubProjectSearch('ShopSphere'),
-  },
-  {
-    title: 'CloudVault',
-    category: 'WEB APP · CLOUD',
-    subtitle: 'Your files, safely in one place.',
-    description: 'Cloud file storage with authentication, file management, and 28 GB of storage.',
-    features: ['Secure authentication and file management', '28 GB of cloud storage', 'File delivery with Cloudinary'],
-    image: personalityAsset('public/project-previews/cloudvault.svg'),
-    imageAlt: 'CloudVault cloud storage dashboard preview',
-    tags: ['React', 'Firebase', 'Cloudinary'],
-    repositoryUrl: githubProjectSearch('CloudVault'),
-  },
-  ...([
-    ['Orbit Notes', 'PRODUCTIVITY · WEB APP', 'A calmer space for ideas.', 'A lightweight workspace for capturing notes and turning them into plans.', ['Fast searchable notes', 'Flexible project boards', 'Offline-friendly editing'], ['React', 'TypeScript', 'IndexedDB']],
-    ['Bloom Budget', 'FINANCE · DASHBOARD', 'Make room for what matters.', 'A personal finance dashboard that makes everyday spending easier to understand.', ['Monthly spending insights', 'Custom savings goals', 'Clear category breakdowns'], ['React', 'Chart.js', 'CSS']],
-    ['Northstar', 'TRAVEL · PLANNER', 'Find your next somewhere.', 'A trip planner for collecting places, routes, and the details in between.', ['Collaborative itineraries', 'Map-based place lists', 'Day-by-day planning'], ['Next.js', 'Maps API', 'PostgreSQL']],
-    ['Morrow Market', 'E-COMMERCE · STOREFRONT', 'Good things, thoughtfully found.', 'A boutique marketplace with a clean discovery and checkout flow.', ['Curated product collections', 'Saved favorites', 'Simple checkout experience'], ['React', 'Stripe', 'Node.js']],
-    ['Kindred Care', 'HEALTH · MOBILE APP', 'Small habits, steadier days.', 'A friendly habit companion for building routines around wellbeing.', ['Gentle daily reminders', 'Progress without pressure', 'Personal routine builder'], ['React Native', 'Expo', 'Firebase']],
-    ['Studio Relay', 'CREATOR TOOLS · SAAS', 'Keep every project in motion.', 'A compact client portal for sharing creative work and gathering feedback.', ['Versioned file reviews', 'Client feedback threads', 'Project status overview'], ['Vue', 'Supabase', 'Tailwind']],
-    ['Fieldnotes', 'SUSTAINABILITY · DATA', 'See the impact around you.', 'An interactive explorer for local environmental data and community reports.', ['Neighborhood data maps', 'Trend comparisons', 'Community observations'], ['D3.js', 'Python', 'FastAPI']],
-    ['Daybreak Radio', 'AUDIO · DISCOVERY', 'A soundtrack for the in-between.', 'A music discovery experience built around moods, moments, and new artists.', ['Mood-based listening', 'Artist discovery cards', 'Personal playlists'], ['React', 'Web Audio', 'Spotify API']],
-    ['Common Ground', 'COMMUNITY · PLATFORM', 'Bring good ideas together.', 'A community platform for proposing, discussing, and tracking local projects.', ['Idea boards and voting', 'Open discussion spaces', 'Progress updates'], ['Svelte', 'Supabase', 'TypeScript']],
-    ['Pixel Pantry', 'FOOD · RECIPE APP', 'Make dinner from what’s here.', 'A recipe finder that starts with the ingredients already in your kitchen.', ['Ingredient-based search', 'Flexible servings', 'Saveable meal plans'], ['Angular', 'Node.js', 'MongoDB']],
-  ] as [string, string, string, string, string[], string[]][]).map(([title, category, subtitle, description, features, tags], index) => {
-    const colors = [['#d8e8d4', '#557b63'], ['#f2d7a5', '#b76548'], ['#d6e1f1', '#486a9b'], ['#f1d7d0', '#ad5747'], ['#d9e9e2', '#3f7d70']][index % 5]
-    const artwork = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 500"><rect width="720" height="500" fill="${colors[0]}"/><circle cx="550" cy="145" r="135" fill="${colors[1]}" opacity=".16"/><path d="M0 405 Q170 300 330 400 T720 350 V500 H0Z" fill="${colors[1]}" opacity=".22"/><rect x="54" y="54" width="612" height="392" rx="20" fill="#fffdf4" opacity=".78"/><text x="88" y="150" fill="${colors[1]}" font-family="Arial,sans-serif" font-size="18" letter-spacing="4">SELECTED PROJECT</text><text x="88" y="232" fill="#1c251d" font-family="Arial,sans-serif" font-size="48" font-weight="700">${title}</text><text x="88" y="282" fill="#37443a" font-family="Arial,sans-serif" font-size="20">${subtitle}</text><rect x="88" y="330" width="160" height="42" rx="21" fill="${colors[1]}"/><text x="112" y="357" fill="white" font-family="Arial,sans-serif" font-size="14">EXPLORE ↗</text></svg>`
-    return {
-      title, category, subtitle, description,
-      features,
-      image: `data:image/svg+xml,${encodeURIComponent(artwork)}`,
-      imageAlt: `${title} project preview`,
-      tags,
-      repositoryUrl: githubProjectSearch(title),
-    }
-  }),
-]
 
 type MusicTrack = { title: string; src: string }
 
