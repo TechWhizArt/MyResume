@@ -694,3 +694,214 @@
   .certifications .cert-card-link,
   .cert-card-link-arrow { transition: none; }
 }
+
+
+
+/* ---------- PixelCard integration ---------- */
+
+.certifications .cert-pixel-shell {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 24px;
+
+  /* Let the pixel canvas show through */
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Keep the original accolade card above the pixel canvas */
+.certifications .cert-pixel-shell > .cert-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+
+  /* Slight transparency allows the pixels to remain visible */
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--paper) 78%, transparent) 0%,
+    color-mix(in srgb, var(--surface) 88%, transparent) 55%,
+    color-mix(in srgb, var(--accent) 9%, transparent) 100%
+  );
+}
+
+/* Mobile carousel: the wrapper must occupy one full slide */
+@media (max-width: 640px) {
+  .certification-grid > .cert-pixel-shell {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+
+  .certifications .cert-pixel-shell > .cert-card {
+    min-height: 300px;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .certifications .cert-pixel-shell {
+    transition: none;
+  }
+}
+
+
+/* ==========================================================================
+   PixelCard integration
+   REPLACE the old "PixelCard integration" block at the very bottom of
+   certifications.css with everything in this file.
+
+   The PixelCard is now the outer shell (.cert-pixel-shell). The shell owns the
+   border, the tilt and the entrance animation; the inner .cert-card is just
+   content on a transparent background so the pixels show through.
+   Hover = pixels only. No zoom / scale on hover any more.
+   ========================================================================== */
+
+/* ---------- Shell (PixelCard) ---------- */
+.certifications .cert-pixel-shell {
+  --card-tilt: 0deg;
+  display: grid;
+  place-items: stretch;
+  width: 100%;
+  height: auto;
+  min-height: 320px;
+  align-self: stretch;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--paper) 55%, var(--surface)); /* minimal background */
+  box-shadow: none;
+  user-select: auto;
+
+  /* entrance only (the old hover zoom is gone) */
+  opacity: 0;
+  transform: rotate(var(--card-tilt)) scale(.72);
+  transition:
+    opacity .12s ease calc(var(--i) * 35ms),
+    transform .28s cubic-bezier(.2, .9, .35, 1.25) calc(var(--i) * 35ms),
+    border-color .25s ease;
+}
+.certifications.is-in .cert-pixel-shell {
+  opacity: 1;
+  transform: rotate(var(--card-tilt)) scale(1);
+}
+
+/* the slight alternating angle now lives on the shell */
+.certifications .cert-pixel-shell:nth-child(4n + 1) { --card-tilt: -1.5deg; }
+.certifications .cert-pixel-shell:nth-child(4n + 2) { --card-tilt: 1deg; }
+.certifications .cert-pixel-shell:nth-child(4n + 3) { --card-tilt: -.8deg; }
+.certifications .cert-pixel-shell:nth-child(4n)     { --card-tilt: 1.4deg; }
+
+/* hover / keyboard focus: only the border warms up, the pixels do the rest */
+.certifications .cert-pixel-shell:hover,
+.certifications .cert-pixel-shell:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  transform: rotate(var(--card-tilt)) scale(1);
+}
+
+/* PixelCard's own inner ring is not needed */
+.certifications .cert-pixel-shell::after { display: none; }
+
+/* ---------- Inner card: transparent content layer ---------- */
+.certifications .cert-pixel-shell > .cert-card,
+.certifications .cert-pixel-shell > .cert-card:hover,
+.certifications .cert-pixel-shell > .cert-card:focus-within {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 320px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  opacity: 1;
+  transform: none;
+  translate: none;
+  scale: none;
+  transition: none;
+}
+
+/* ---------- Link button: quiet outlined pill, fills on hover ---------- */
+.certifications .cert-card-link,
+.certifications .cert-card-link:hover,
+.certifications .cert-card-link:focus-visible {
+  min-height: 48px;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 6px 6px 20px;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--line));
+  border-radius: 999px;
+  color: var(--ink);
+  background: transparent;
+  transform: none;
+  transition: background-color .22s ease, border-color .22s ease, color .22s ease;
+}
+.certifications .cert-card-link:hover,
+.certifications .cert-card-link:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.certifications .cert-card-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.certifications .cert-card-link-text { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.certifications .cert-card-link strong {
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+.certifications .cert-card-link small { color: var(--muted); }
+.certifications .cert-card-link:hover small,
+.certifications .cert-card-link:focus-visible small { color: inherit; opacity: .75; }
+
+.certifications .cert-card-link-arrow,
+.certifications .cert-card-link:hover .cert-card-link-arrow,
+.certifications .cert-card-link:focus-visible .cert-card-link-arrow {
+  display: grid;
+  flex: 0 0 36px;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--paper);
+  background: var(--ink);
+  font-size: 15px;
+  transition: transform .22s ease;
+}
+.certifications .cert-card-link:hover .cert-card-link-arrow,
+.certifications .cert-card-link:focus-visible .cert-card-link-arrow {
+  transform: translate(2px, -2px);
+}
+
+/* ---------- Phone carousel ---------- */
+@media (max-width: 640px) {
+  .certifications .certification-grid > .cert-pixel-shell {
+    flex: 0 0 100%;
+    width: 100%;
+    min-height: 300px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .certifications .cert-pixel-shell > .cert-card,
+  .certifications .cert-pixel-shell > .cert-card:hover,
+  .certifications .cert-pixel-shell > .cert-card:focus-within {
+    min-height: 300px;
+    padding: 24px;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .certifications .cert-pixel-shell,
+  .certifications.is-in .cert-pixel-shell {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .certifications .cert-card-link,
+  .certifications .cert-card-link-arrow { transition: none; }
+}

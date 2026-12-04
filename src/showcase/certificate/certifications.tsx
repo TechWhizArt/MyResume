@@ -1,7 +1,7 @@
-
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 
+import PixelCard from './PixelCard'
 import './certifications.css'
 
 type Accolade = {
@@ -11,7 +11,7 @@ type Accolade = {
   icon: string                       // text shown in the medal (ignored when `count` is set)
   iconKind: 'mono' | 'serif' | 'glyph'
   count?: { to: number; suffix: string } // counts up inside the medal when the section scrolls into view
-  accent: string                     // colour of the ring, glow and button on this card
+  accent: string                     // colour of the pixels, medal and button on this card
   ticker: string                     // text for the scrolling strip under the heading
   link: { href: string; label: string; platform: string }
 }
@@ -55,7 +55,7 @@ const ACCOLADES: Accolade[] = [
   },
   {
     type: 'PRACTICE, ON REPEAT',
-    title: ['lOO+ LeetCode', 'problems solved'],
+    title: ['100+ LeetCode', 'problems solved'],
     note: 'Data Structures & Algorithms · Java',
     icon: '100+',
     iconKind: 'mono',
@@ -94,46 +94,86 @@ function useCountUp(target: number, run: boolean, duration = 1500) {
   return value
 }
 
+// PixelCard paints on a <canvas>, which cannot understand `var(--orange)`.
+// This turns a CSS variable into its real colour (hex / rgb) once the page is mounted.
+function useResolvedColor(value: string) {
+  const [color, setColor] = useState(() => (value.startsWith('var(') ? '#9a9a8f' : value))
+  useEffect(() => {
+    const match = value.match(/^var\((--[^,)]+)/)
+    if (!match) {
+      setColor(value)
+      return
+    }
+    const resolved = getComputedStyle(document.documentElement).getPropertyValue(match[1]).trim()
+    if (resolved) setColor(resolved)
+  }, [value])
+  return color
+}
+
 function AccoladeCard({ item, index, visible }: { item: Accolade; index: number; visible: boolean }) {
   const counted = useCountUp(item.count?.to ?? 0, visible && Boolean(item.count))
   const icon = item.count ? `${counted}${item.count.suffix}` : item.icon
+  const pixelColor = useResolvedColor(item.accent)
+
+  const linkLabel = item.link.platform
+    ? `${item.link.label} on ${item.link.platform} (opens in a new tab)`
+    : `${item.link.label} (opens in a new tab)`
 
   return (
-    <article
-      className="cert-card"
+    <PixelCard
+      className="cert-pixel-shell"
+      colors={[pixelColor]}
+      glowColor={pixelColor}
+      gap={6}
+      speed={30}
+      pixelSize={2.2}
+      shape="square"
+      origin="pointer"
+      revealDuration={520}
+      spotlight={0.45}
+      glow={0.22}
+      opacity={0.55}
+      fade={0.45}
+      trigger="hover"
+      intro={false}
+      noFocus
+      theme="light"
+      radius={22}
       style={{ '--accent': item.accent, '--i': index } as CSSProperties}
     >
-      <span className="cert-card-aurora" aria-hidden="true" />
-      <span className="cert-card-glow" aria-hidden="true" />
+      <article className="cert-card" style={{ '--accent': item.accent, '--i': index } as CSSProperties}>
+        <span className="cert-card-aurora" aria-hidden="true" />
+        <span className="cert-card-glow" aria-hidden="true" />
 
-      <div className="cert-card-top">
-        <p className="cert-card-type">{item.type}</p>
-        <span className="cert-card-number">{pad(index + 1)}</span>
-      </div>
+        <div className="cert-card-top">
+          <p className="cert-card-type">{item.type}</p>
+          <span className="cert-card-number">{pad(index + 1)}</span>
+        </div>
 
-      <div className="cert-card-medal" aria-hidden={item.count ? undefined : true}>
-        <span className={`cert-card-icon is-${item.iconKind}`}>{icon}</span>
-      </div>
+        <div className="cert-card-medal" aria-hidden={item.count ? undefined : true}>
+          <span className={`cert-card-icon is-${item.iconKind}`}>{icon}</span>
+        </div>
 
-      <div className="cert-card-body">
-        <h3>{item.title[0]}<br />{item.title[1]}</h3>
-        <p className="cert-card-note">{item.note}</p>
-      </div>
+        <div className="cert-card-body">
+          <h3>{item.title[0]}<br />{item.title[1]}</h3>
+          <p className="cert-card-note">{item.note}</p>
+        </div>
 
-      <a
-        className="cert-card-link"
-        href={item.link.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`${item.link.label} on ${item.link.platform} (opens in a new tab)`}
-      >
-        <span className="cert-card-link-text">
-          <strong>{item.link.label}</strong>
-          <small>{item.link.platform}</small>
-        </span>
-        <span className="cert-card-link-arrow" aria-hidden="true">↗</span>
-      </a>
-    </article>
+        <a
+          className="cert-card-link"
+          href={item.link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={linkLabel}
+        >
+          <span className="cert-card-link-text">
+            <strong>{item.link.label}</strong>
+            {item.link.platform && <small>{item.link.platform}</small>}
+          </span>
+          <span className="cert-card-link-arrow" aria-hidden="true">↗</span>
+        </a>
+      </article>
+    </PixelCard>
   )
 }
 
@@ -188,14 +228,6 @@ export default function Certifications() {
       className={`certifications paper${visible ? ' is-in' : ''}`}
       aria-labelledby="certifications-title"
     >
-      {/* <div className="certifications-heading">
-        <div>
-          <p className="eyebrow">MILESTONES &amp; MOMENTUM</p>
-          <h2 id="certifications-title">PROFESSIONAL<br /><span>ACCOLADES.</span></h2>
-        </div>
-        <span className="certifications-mark" aria-hidden="true">✳</span>
-      </div> */}
-
       <div className="certifications-ticker" aria-hidden="true">
         <div className="ticker-track">
           {[0, 1].map((group) => (

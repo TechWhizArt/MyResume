@@ -55,7 +55,7 @@ export const selectedWorkProjects: ProjectShowcaseItem[] = [
       'Train booking with PNR generation',
       'Reservation retrieval and cancellation'
     ],
-    image: personalityAsset('public/project-previews/reservation-system.svg'),
+    image: personalityAsset('public/project-previews/task1.png'),
     imageAlt: 'Train reservation system preview',
     tags: ['Java', 'Swing', 'JDBC', 'SQLite'],
     repositoryUrl: 'https://github.com/TechWhizArt/OIBSIP/tree/34994e56831dfb8b64622f2e581c88d9693986aa/Java-Task1-OnlineReservationSystem',
@@ -71,7 +71,7 @@ export const selectedWorkProjects: ProjectShowcaseItem[] = [
       'Book management, issuing, and reservations',
       'Automated overdue fine calculation and tracking'
     ],
-    image: personalityAsset('public/project-previews/digital-library.svg'),
+    image: personalityAsset('public/project-previews/task5.png'),
     imageAlt: 'Digital Library Management System preview',
     tags: ['Java', 'Spring Boot', 'Spring Security', 'MySQL'],
 
@@ -88,7 +88,7 @@ export const selectedWorkProjects: ProjectShowcaseItem[] = [
       'Scroll-driven 3D animations and interactive experiences',
       'Custom-designed portfolio sections, project gallery, and visual effects'
     ],
-    image: personalityAsset('public/project-previews/3d-portfolio.svg'),
+    image: personalityAsset('public/project-previews/Pihu.png'),
     imageAlt: 'Interactive 3D portfolio website preview',
     tags: ['React', 'TypeScript', 'Three.js', 'React Three Fiber'],
     repositoryUrl: 'https://github.com/TechWhizArt/portfolio_priyanshu.git',
@@ -104,7 +104,7 @@ export const selectedWorkProjects: ProjectShowcaseItem[] = [
       'Custom-designed game textures and backgrounds',
       'Collaborative development using Godot'
     ],
-    image: personalityAsset('public/project-previews/flapflap.svg'),
+    image: personalityAsset('public/project-previews/flap.png'),
     imageAlt: 'FlapFlap game environment preview',
     tags: ['Godot', 'Game Design', 'Environment Art', 'Texture Design'],
     repositoryUrl: 'https://github.com/TechWhizArt/GodotGame.git',
